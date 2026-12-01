@@ -91,55 +91,58 @@ usort($teacher_list, function ($a, $b) {
     </div>
 </div>
 
-<div class="container mt-5">
-    <div class="table-responsive">
-        <table class="table table-bordered text-center align-middle">
-            <thead class="table-light">
-                <tr>
-                    <th>Image</th>
-                    <th>Name</th>
-                    <th>Designation</th>
-                    <th>Mobile</th>
-                    <th>Details</th>
-                </tr>
-            </thead>
 
-            <tbody>
-                <?php foreach ($teacher_list as $teacher) { ?>
-                    <tr>
-                        <td>
-                            <img
-                                src="<?php echo htmlspecialchars($teacher['photo']); ?>"
-                                alt="<?php echo htmlspecialchars($teacher['name']); ?>"
-                                width="100"
-                                height="100"
-                                class="img-thumbnail">
-                        </td>
+<div class="container mt-5 mb-5">
+    <div class="row g-4">
 
-                        <td>
+        <?php foreach ($teacher_list as $teacher) { ?>
+
+            <div class="col-12 col-sm-6 col-lg-3">
+
+                <div class="card h-100 shadow-sm text-center">
+
+                    <!-- Teacher Image -->
+                    <div class="p-3">
+                        <img
+                            src="<?php echo htmlspecialchars($teacher['photo']); ?>"
+                            alt="<?php echo htmlspecialchars($teacher['name']); ?>"
+                            class="img-fluid rounded"
+                            style="width: 150px; height: 150px; object-fit: cover;">
+                    </div>
+
+                    <!-- Teacher Information -->
+                    <div class="card-body">
+
+                        <h5 class="card-title mb-2">
                             <?php echo htmlspecialchars($teacher['name']); ?>
-                        </td>
+                        </h5>
 
-                        <td>
+                        <p class="card-text mb-2">
+                            <strong>Designation:</strong>
                             <?php echo htmlspecialchars($teacher['designation']); ?>
-                        </td>
+                        </p>
 
-                        <td>
+                        <p class="card-text mb-3">
+                            <strong>Mobile:</strong>
                             <?php echo htmlspecialchars($teacher['mobile']); ?>
-                        </td>
+                        </p>
 
-                        <td>
-                            <a href="teacher-details.php?id=<?php echo urlencode($teacher['teacherid']); ?>"
-                                class="btn btn-primary btn-sm">
-                                View Details
-                            </a>
-                        </td>
-                    </tr>
-                <?php } ?>
-            </tbody>
-        </table>
+                        <!-- Details Button -->
+                        <a href="teacher-details.php?id=<?php echo urlencode($teacher['teacherid']); ?>"
+                            class="btn btn-primary btn-sm">
+                            View Details
+                        </a>
+
+                    </div>
+                </div>
+
+            </div>
+
+        <?php } ?>
+
     </div>
 </div>
+
 
 
 
