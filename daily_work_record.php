@@ -273,22 +273,57 @@ if ($show_album) {
 
 </div>
 
+
+<!-- ================= Image Lightbox ================= -->
+
+<div id="galleryLightbox" class="gallery-lightbox">
+
+    <!-- Close Button -->
+    <button type="button" class="lightbox-close" onclick="closeLightbox()">
+        <i class="fa-solid fa-xmark"></i>
+    </button>
+
+    <!-- Previous Button -->
+    <button type="button" class="lightbox-prev" onclick="changeImage(-1)">
+        <i class="fa-solid fa-chevron-left"></i>
+    </button>
+
+    <!-- Image Content -->
+    <div class="lightbox-content">
+
+        <img id="lightboxImage" src="" alt="">
+
+        <div class="lightbox-caption">
+
+            <h6 id="lightboxTitle"></h6>
+
+            <span id="lightboxCounter"></span>
+
+        </div>
+
+    </div>
+
+    <!-- Next Button -->
+    <button type="button" class="lightbox-next" onclick="changeImage(1)">
+        <i class="fa-solid fa-chevron-right"></i>
+    </button>
+
+</div>
+
 <?php endif; ?>
 
 
-<!-- ================= Folder Design CSS ================= -->
+<!-- ================= All CSS ================= -->
 
 <style>
 
-/* Folder Main */
+/* ================= Folder Design ================= */
 
 .gallery-folder {
     position: relative;
     padding-top: 12px;
     transition: 0.3s ease;
 }
-
-/* Folder Tab */
 
 .folder-tab {
     width: 38%;
@@ -300,8 +335,6 @@ if ($show_album) {
     z-index: 1;
 }
 
-/* Folder Body */
-
 .folder-body {
     background: #ffc94d;
     padding: 7px;
@@ -309,8 +342,6 @@ if ($show_album) {
     box-shadow: 0 5px 15px rgba(0, 0, 0, 0.10);
     transition: 0.3s ease;
 }
-
-/* Image Preview */
 
 .folder-preview {
     position: relative;
@@ -327,8 +358,6 @@ if ($show_album) {
     transition: 0.4s ease;
 }
 
-/* Folder Icon */
-
 .folder-icon {
     position: absolute;
     right: 10px;
@@ -343,8 +372,6 @@ if ($show_album) {
     justify-content: center;
     border-radius: 8px;
 }
-
-/* Folder Information */
 
 .folder-info {
     padding: 12px 7px 8px;
@@ -363,8 +390,6 @@ if ($show_album) {
     font-size: 12px;
 }
 
-/* Hover Effect */
-
 .gallery-folder:hover {
     transform: translateY(-6px);
 }
@@ -378,7 +403,304 @@ if ($show_album) {
     transform: scale(1.06);
 }
 
+
+/* ================= Image Lightbox ================= */
+
+.gallery-lightbox {
+    display: none;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.95);
+    z-index: 99999;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 70px;
+}
+
+.gallery-lightbox.active {
+    display: flex;
+}
+
+.lightbox-content {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.lightbox-content img {
+    max-width: 100%;
+    max-height: calc(100% - 65px);
+    object-fit: contain;
+    border-radius: 5px;
+}
+
+.lightbox-caption {
+    color: #fff;
+    text-align: center;
+    padding-top: 15px;
+}
+
+.lightbox-caption h6 {
+    margin-bottom: 5px;
+    font-size: 16px;
+}
+
+.lightbox-caption span {
+    color: #bbb;
+    font-size: 13px;
+}
+
+
+/* ================= Lightbox Buttons ================= */
+
+.lightbox-close,
+.lightbox-prev,
+.lightbox-next {
+    position: absolute;
+    border: none;
+    background: rgba(255, 255, 255, 0.15);
+    color: #fff;
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    font-size: 20px;
+    cursor: pointer;
+    transition: 0.3s;
+    z-index: 2;
+}
+
+.lightbox-close:hover,
+.lightbox-prev:hover,
+.lightbox-next:hover {
+    background: #0d6efd;
+}
+
+.lightbox-close {
+    top: 20px;
+    right: 25px;
+}
+
+.lightbox-prev {
+    left: 20px;
+}
+
+.lightbox-next {
+    right: 20px;
+}
+
+
+/* ================= Mobile Responsive ================= */
+
+@media(max-width: 576px) {
+
+    .gallery-lightbox {
+        padding: 55px 45px;
+    }
+
+    .lightbox-prev {
+        left: 5px;
+    }
+
+    .lightbox-next {
+        right: 5px;
+    }
+
+    .lightbox-close {
+        right: 12px;
+        top: 12px;
+    }
+
+    .lightbox-prev,
+    .lightbox-next,
+    .lightbox-close {
+        width: 38px;
+        height: 38px;
+        font-size: 16px;
+    }
+
+}
+
 </style>
+
+
+<!-- ================= All JavaScript ================= -->
+
+<?php if ($show_album): ?>
+
+<script>
+
+// ================= Gallery Lightbox =================
+
+const galleryItems = document.querySelectorAll('.gallery-item');
+
+const lightbox = document.getElementById('galleryLightbox');
+const lightboxImage = document.getElementById('lightboxImage');
+const lightboxTitle = document.getElementById('lightboxTitle');
+const lightboxCounter = document.getElementById('lightboxCounter');
+
+let currentImage = 0;
+
+const galleryImages = [];
+
+
+// Collect Gallery Images
+
+galleryItems.forEach((item, index) => {
+
+    const img = item.querySelector('img');
+    const title = item.querySelector('.gallery-overlay h6');
+
+    galleryImages.push({
+        src: img.src,
+        alt: img.alt,
+        title: title ? title.textContent.trim() : ''
+    });
+
+    item.style.cursor = 'pointer';
+
+    item.addEventListener('click', function () {
+        openLightbox(index);
+    });
+
+});
+
+
+// Open Lightbox
+
+function openLightbox(index) {
+
+    currentImage = index;
+
+    showLightboxImage();
+
+    lightbox.classList.add('active');
+
+    document.body.style.overflow = 'hidden';
+
+}
+
+
+// Show Current Image
+
+function showLightboxImage() {
+
+    if (!galleryImages.length) return;
+
+    const image = galleryImages[currentImage];
+
+    lightboxImage.src = image.src;
+    lightboxImage.alt = image.alt;
+
+    lightboxTitle.textContent = image.title;
+
+    lightboxCounter.textContent =
+        (currentImage + 1) + ' / ' + galleryImages.length;
+
+}
+
+
+// Next / Previous Image
+
+function changeImage(direction) {
+
+    if (!galleryImages.length) return;
+
+    currentImage += direction;
+
+    if (currentImage >= galleryImages.length) {
+        currentImage = 0;
+    }
+
+    if (currentImage < 0) {
+        currentImage = galleryImages.length - 1;
+    }
+
+    showLightboxImage();
+
+}
+
+
+// Close Lightbox
+
+function closeLightbox() {
+
+    lightbox.classList.remove('active');
+
+    document.body.style.overflow = '';
+
+}
+
+
+// Keyboard Controls
+
+document.addEventListener('keydown', function (e) {
+
+    if (!lightbox.classList.contains('active')) return;
+
+    if (e.key === 'ArrowRight') {
+        changeImage(1);
+    }
+
+    if (e.key === 'ArrowLeft') {
+        changeImage(-1);
+    }
+
+    if (e.key === 'Escape') {
+        closeLightbox();
+    }
+
+});
+
+
+// Close When Clicking Outside Image
+
+lightbox.addEventListener('click', function (e) {
+
+    if (e.target === lightbox) {
+        closeLightbox();
+    }
+
+});
+
+
+// Mobile Swipe Support
+
+let touchStartX = 0;
+let touchEndX = 0;
+
+lightbox.addEventListener('touchstart', function (e) {
+
+    touchStartX = e.changedTouches[0].screenX;
+
+}, { passive: true });
+
+
+lightbox.addEventListener('touchend', function (e) {
+
+    touchEndX = e.changedTouches[0].screenX;
+
+    let difference = touchStartX - touchEndX;
+
+    if (Math.abs(difference) > 50) {
+
+        if (difference > 0) {
+            changeImage(1);
+        } else {
+            changeImage(-1);
+        }
+
+    }
+
+}, { passive: true });
+
+</script>
+
+<?php endif; ?>
 
 
 <?php include 'footer.php'; ?>
