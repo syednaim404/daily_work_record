@@ -42,6 +42,7 @@ foreach ($gallery as $item) {
     }
 
     if (!isset($albums[$album_name])) {
+
         $albums[$album_name] = [
             'name'   => $album_name,
             'cover'  => $item['file'],
@@ -63,11 +64,14 @@ $selected_album = isset($_GET['album'])
 
 $selected_images = [];
 
-if ($selected_album != '' && isset($albums[$selected_album])) {
+$show_album = (
+    $selected_album != '' &&
+    isset($albums[$selected_album])
+);
+
+if ($show_album) {
     $selected_images = $albums[$selected_album]['images'];
 }
-
-$show_album = ($selected_album != '' && isset($albums[$selected_album]));
 
 ?>
 
@@ -92,7 +96,7 @@ $show_album = ($selected_album != '' && isset($albums[$selected_album]));
 </section>
 
 
-<!-- ================= Album View ================= -->
+<!-- ================= Album Folder View ================= -->
 
 <?php if (!$show_album): ?>
 
@@ -100,11 +104,16 @@ $show_album = ($selected_album != '' && isset($albums[$selected_album]));
     <div class="container">
 
         <div class="d-flex justify-content-between align-items-center mb-4">
-            <h4 class="fw-bold mb-0">Photo Albums</h4>
+
+            <h4 class="fw-bold mb-0">
+                <i class="fa-solid fa-folder-open text-warning me-2"></i>
+                Photo Albums
+            </h4>
 
             <span class="text-secondary">
                 <?= count($albums); ?> Albums
             </span>
+
         </div>
 
         <div class="row g-4">
@@ -115,35 +124,44 @@ $show_album = ($selected_album != '' && isset($albums[$selected_album]));
 
                     <a
                         href="gallery.php?album=<?= rawurlencode($album['name']); ?>"
-                        class="text-decoration-none text-dark"
+                        class="text-decoration-none"
                     >
 
-                        <div class="card border-0 shadow-sm h-100 overflow-hidden">
+                        <div class="gallery-folder">
 
-                            <div class="position-relative">
+                            <!-- Folder Tab -->
+                            <div class="folder-tab"></div>
 
-                                <img
-                                    src="view-file.php?file=<?= rawurlencode($album['cover']); ?>"
-                                    alt="<?= htmlspecialchars($album['name'], ENT_QUOTES, 'UTF-8'); ?>"
-                                    class="w-100"
-                                    style="height: 200px; object-fit: cover;"
-                                >
+                            <!-- Folder Body -->
+                            <div class="folder-body">
 
-                                <div class="position-absolute bottom-0 end-0 m-2">
-                                    <span class="badge bg-dark bg-opacity-75 px-3 py-2">
+                                <!-- Folder Preview -->
+                                <div class="folder-preview">
+
+                                    <img
+                                        src="view-file.php?file=<?= rawurlencode($album['cover']); ?>"
+                                        alt="<?= htmlspecialchars($album['name'], ENT_QUOTES, 'UTF-8'); ?>"
+                                    >
+
+                                    <div class="folder-icon">
+                                        <i class="fa-solid fa-folder-open"></i>
+                                    </div>
+
+                                </div>
+
+                                <!-- Folder Information -->
+                                <div class="folder-info">
+
+                                    <h6>
+                                        <?= htmlspecialchars($album['name'], ENT_QUOTES, 'UTF-8'); ?>
+                                    </h6>
+
+                                    <span>
                                         <i class="fa-solid fa-images me-1"></i>
                                         <?= $album['total']; ?> Photos
                                     </span>
+
                                 </div>
-
-                            </div>
-
-                            <div class="card-body text-center">
-
-                                <h6 class="fw-bold mb-0">
-                                    <i class="fa-solid fa-folder-open text-warning me-2"></i>
-                                    <?= htmlspecialchars($album['name'], ENT_QUOTES, 'UTF-8'); ?>
-                                </h6>
 
                             </div>
 
@@ -158,8 +176,11 @@ $show_album = ($selected_album != '' && isset($albums[$selected_album]));
             <?php if (empty($albums)): ?>
 
                 <div class="col-12 text-center py-5">
-                    <i class="fa-solid fa-images fa-3x text-secondary mb-3"></i>
+
+                    <i class="fa-solid fa-folder-open fa-3x text-secondary mb-3"></i>
+
                     <h5>No Albums Found</h5>
+
                 </div>
 
             <?php endif; ?>
@@ -170,7 +191,7 @@ $show_album = ($selected_album != '' && isset($albums[$selected_album]));
 </section>
 
 
-<!-- ================= Selected Album Image View ================= -->
+<!-- ================= Album Image Gallery ================= -->
 
 <?php else: ?>
 
@@ -185,13 +206,18 @@ $show_album = ($selected_album != '' && isset($albums[$selected_album]));
             <div>
 
                 <a href="gallery.php" class="btn btn-outline-primary btn-sm mb-3">
+
                     <i class="fa-solid fa-arrow-left me-1"></i>
                     All Albums
+
                 </a>
 
                 <h4 class="fw-bold mb-1">
+
                     <i class="fa-solid fa-folder-open text-warning me-2"></i>
+
                     <?= htmlspecialchars($selected_album, ENT_QUOTES, 'UTF-8'); ?>
+
                 </h4>
 
                 <p class="text-secondary mb-0">
@@ -203,7 +229,7 @@ $show_album = ($selected_album != '' && isset($albums[$selected_album]));
         </div>
 
 
-        <!-- Gallery Images -->
+        <!-- Gallery Grid -->
 
         <div class="gallery-grid">
 
@@ -250,5 +276,109 @@ $show_album = ($selected_album != '' && isset($albums[$selected_album]));
 <?php endif; ?>
 
 
-<?php include 'footer.php'; ?>
+<!-- ================= Folder Design CSS ================= -->
 
+<style>
+
+/* Folder Main */
+
+.gallery-folder {
+    position: relative;
+    padding-top: 12px;
+    transition: 0.3s ease;
+}
+
+/* Folder Tab */
+
+.folder-tab {
+    width: 38%;
+    height: 13px;
+    background: #e9ad35;
+    border-radius: 7px 7px 0 0;
+    margin-left: 12px;
+    position: relative;
+    z-index: 1;
+}
+
+/* Folder Body */
+
+.folder-body {
+    background: #ffc94d;
+    padding: 7px;
+    border-radius: 5px 10px 10px 10px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.10);
+    transition: 0.3s ease;
+}
+
+/* Image Preview */
+
+.folder-preview {
+    position: relative;
+    height: 145px;
+    overflow: hidden;
+    border-radius: 6px;
+    background: #fff;
+}
+
+.folder-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: 0.4s ease;
+}
+
+/* Folder Icon */
+
+.folder-icon {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    font-size: 27px;
+    color: #fff;
+    background: rgba(0, 0, 0, 0.45);
+    width: 43px;
+    height: 43px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+}
+
+/* Folder Information */
+
+.folder-info {
+    padding: 12px 7px 8px;
+}
+
+.folder-info h6 {
+    color: #292929;
+    font-weight: 700;
+    font-size: 15px;
+    margin-bottom: 5px;
+    overflow-wrap: anywhere;
+}
+
+.folder-info span {
+    color: #674d1d;
+    font-size: 12px;
+}
+
+/* Hover Effect */
+
+.gallery-folder:hover {
+    transform: translateY(-6px);
+}
+
+.gallery-folder:hover .folder-body {
+    background: #ffbd2e;
+    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.15);
+}
+
+.gallery-folder:hover .folder-preview img {
+    transform: scale(1.06);
+}
+
+</style>
+
+
+<?php include 'footer.php'; ?>
