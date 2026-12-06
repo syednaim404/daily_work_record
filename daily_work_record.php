@@ -396,109 +396,202 @@ $scroll_items    = $grouped[$scroll_category];
         </div>
     </div>
 
-    <!-- Info Cards Grid -->
-    <div class="info-cards" id="academics">
-        <div class="container">
-            <div class="row">
-                <div class="col-md-8">
-                    <div class="container">
-                        <div class="row">
-                            <?php foreach ($card_categories as $category): ?>
-                                <?php $items = $grouped[$category]; ?>
-                                <?php if (empty($items)) continue; ?>
 
-                                <div class="col-md-4">
-                                    <div class="info-card">
-                                        <div class="info-card-icon">
-                                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60">
-                                                <circle cx="30" cy="30" r="25" fill="#4CAF50" />
-                                                <rect x="20" y="15" width="20" height="25" fill="white" rx="2" />
-                                                <rect x="23" y="20" width="5" height="5" fill="#4CAF50" />
-                                                <rect x="32" y="20" width="5" height="5" fill="#4CAF50" />
-                                                <rect x="23" y="28" width="5" height="5" fill="#4CAF50" />
-                                                <rect x="32" y="28" width="5" height="5" fill="#4CAF50" />
-                                            </svg>
-                                            <i class="bi <?= htmlspecialchars($category_icons[$category] ?? 'bi-bus-front', ENT_QUOTES, 'UTF-8') ?>"></i>
-                                        </div>
+<!-- Info Cards Grid -->
+<div class="info-cards" id="academics">
+    <div class="container">
+        <div class="row">
 
-                                        <h4><?= htmlspecialchars($category, ENT_QUOTES, 'UTF-8') ?></h4>
+            <!-- Academic Info Cards -->
+            <div class="col-md-8">
+                <div class="container">
+                    <div class="row">
 
-                                        <ul>
-                                            <?php foreach ($items as $item): ?>
-                                                <li>
-                                                    <a href="<?= htmlspecialchars($item['url'] ?: '#', ENT_QUOTES, 'UTF-8') ?>">
-                                                        <?= htmlspecialchars($item['title_bn'] ?: $item['title'], ENT_QUOTES, 'UTF-8') ?>
-                                                    </a>
-                                                </li>
-                                            <?php endforeach; ?>
-                                        </ul>
+                        <?php foreach ($card_categories as $category): ?>
+                            <?php $items = $grouped[$category]; ?>
+                            <?php if (empty($items)) continue; ?>
+
+                            <div class="col-md-4 info-card-item">
+                                <div class="info-card">
+
+                                    <div class="info-card-icon">
+                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60">
+                                            <circle cx="30" cy="30" r="25" fill="#4CAF50" />
+                                            <rect x="20" y="15" width="20" height="25" fill="white" rx="2" />
+                                            <rect x="23" y="20" width="5" height="5" fill="#4CAF50" />
+                                            <rect x="32" y="20" width="5" height="5" fill="#4CAF50" />
+                                            <rect x="23" y="28" width="5" height="5" fill="#4CAF50" />
+                                            <rect x="32" y="28" width="5" height="5" fill="#4CAF50" />
+                                        </svg>
+
+                                        <i class="bi <?= htmlspecialchars($category_icons[$category] ?? 'bi-bus-front', ENT_QUOTES, 'UTF-8') ?>"></i>
                                     </div>
+
+                                    <h4><?= htmlspecialchars($category, ENT_QUOTES, 'UTF-8') ?></h4>
+
+                                    <ul>
+                                        <?php foreach ($items as $item): ?>
+                                            <li>
+                                                <a href="<?= htmlspecialchars($item['url'] ?: '#', ENT_QUOTES, 'UTF-8') ?>">
+                                                    <?= htmlspecialchars($item['title_bn'] ?: $item['title'], ENT_QUOTES, 'UTF-8') ?>
+                                                </a>
+                                            </li>
+                                        <?php endforeach; ?>
+                                    </ul>
+
                                 </div>
-                            <?php endforeach; ?>
+                            </div>
+
+                        <?php endforeach; ?>
+
+                        <!-- See More / See Less Button -->
+                        <div class="col-12 text-center mt-4" id="seeMoreContainer">
+                            <button type="button" id="seeMoreBtn" class="btn btn-primary px-4">
+                                See More <i class="bi bi-chevron-down ms-1"></i>
+                            </button>
                         </div>
+
                     </div>
                 </div>
-                <div class="col-md-4">
-                    <?php if (!empty($emergency_items)): ?>
-                        <div class="sidebar-item">
-                            <h5><i class="fas fa-video me-2"></i>জরুরি নম্বর</h5>
-
-                            <?php foreach ($emergency_items as $item): ?>
-                                <?php $number = preg_replace('/^tel:/', '', $item['url']); // url কলামে tel: থাকলেও সমস্যা নেই 
-                                ?>
-                                <div class="d-flex justify-content-between py-2 border-bottom">
-                                    <span><?= htmlspecialchars($item['title_bn'] ?: $item['title'], ENT_QUOTES, 'UTF-8') ?></span>
-                                    <strong class="text-primary">
-                                        <a href="tel:<?= htmlspecialchars($number, ENT_QUOTES, 'UTF-8') ?>" class="text-decoration-none">
-                                            <?= htmlspecialchars(bn_digits($number), ENT_QUOTES, 'UTF-8') ?>
-                                        </a>
-                                    </strong>
-                                </div>
-                            <?php endforeach; ?>
-                        </div>
-                    <?php endif; ?>
-
-                    <?php if (!empty($important_links)): ?>
-                        <div class="sidebar-item">
-                            <h5><i class="bi bi-link-45deg me-2"></i>জরুরি লিংক</h5>
-
-                            <?php foreach ($important_links as $item): ?>
-                                <a href="<?= htmlspecialchars($item['url'] ?: '#', ENT_QUOTES, 'UTF-8') ?>"
-                                    class="d-block py-2 border-bottom text-decoration-none">
-                                    <i class="bi bi-arrow-right-circle text-primary me-2"></i><?= htmlspecialchars($item['title_bn'] ?: $item['title'], ENT_QUOTES, 'UTF-8') ?>
-                                </a>
-                            <?php endforeach; ?>
-                        </div>
-                    <?php endif; ?>
+            </div>
 
 
-                    <!-- Video Gallery Section -->
-                    <div class="container-fluid p-3" style="background: #5b50a3; border-radius: 10px;">
+            <!-- Right Sidebar -->
+            <div class="col-md-4">
 
-                        <h4 class="text-white fw-bold mb-3">
-                            <i class="fa-solid fa-video"></i>
-                            Video Gallery
-                        </h4>
+                <!-- Emergency Numbers -->
+                <?php if (!empty($emergency_items)): ?>
+                    <div class="sidebar-item">
+                        <h5>
+                            <i class="fas fa-video me-2"></i>জরুরি নম্বর
+                        </h5>
+
+                        <?php foreach ($emergency_items as $item): ?>
+                            <?php
+                            $number = preg_replace('/^tel:/', '', $item['url']);
+                            ?>
+
+                            <div class="d-flex justify-content-between py-2 border-bottom">
+
+                                <span>
+                                    <?= htmlspecialchars($item['title_bn'] ?: $item['title'], ENT_QUOTES, 'UTF-8') ?>
+                                </span>
+
+                                <strong class="text-primary">
+                                    <a href="tel:<?= htmlspecialchars($number, ENT_QUOTES, 'UTF-8') ?>"
+                                       class="text-decoration-none">
+
+                                        <?= htmlspecialchars(bn_digits($number), ENT_QUOTES, 'UTF-8') ?>
+
+                                    </a>
+                                </strong>
+
+                            </div>
+                        <?php endforeach; ?>
+
+                    </div>
+                <?php endif; ?>
 
 
-                            <div class="youtube-container">
-        <iframe
-            src="https://www.youtube.com/embed/<?php echo htmlspecialchars($video_id); ?>"
-            title="YouTube Video"
-            allowfullscreen
-            loading="lazy">
-        </iframe>
-    </div>
+                <!-- Important Links -->
+                <?php if (!empty($important_links)): ?>
+                    <div class="sidebar-item">
 
-                        </div>
+                        <h5>
+                            <i class="bi bi-link-45deg me-2"></i>জরুরি লিংক
+                        </h5>
+
+                        <?php foreach ($important_links as $item): ?>
+                            <a href="<?= htmlspecialchars($item['url'] ?: '#', ENT_QUOTES, 'UTF-8') ?>"
+                               class="d-block py-2 border-bottom text-decoration-none">
+
+                                <i class="bi bi-arrow-right-circle text-primary me-2"></i>
+
+                                <?= htmlspecialchars($item['title_bn'] ?: $item['title'], ENT_QUOTES, 'UTF-8') ?>
+
+                            </a>
+                        <?php endforeach; ?>
+
+                    </div>
+                <?php endif; ?>
 
 
+                <!-- Video Gallery Section -->
+                <div class="container-fluid p-3" style="background: #5b50a3; border-radius: 10px;">
+
+                    <h4 class="text-white fw-bold mb-3">
+                        <i class="fa-solid fa-video"></i>
+                        Video Gallery
+                    </h4>
+
+                    <div class="youtube-container">
+                        <iframe
+                            src="https://www.youtube.com/embed/<?php echo htmlspecialchars($video_id); ?>"
+                            title="YouTube Video"
+                            allowfullscreen
+                            loading="lazy">
+                        </iframe>
+                    </div>
 
                 </div>
 
             </div>
+
         </div>
     </div>
+</div>
+
+
+<!-- See More / See Less JavaScript -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const cards = document.querySelectorAll(".info-card-item");
+    const button = document.getElementById("seeMoreBtn");
+
+    const initialCards = 6;
+    let expanded = false;
+
+    function showCards() {
+
+        cards.forEach((card, index) => {
+
+            if (expanded || index < initialCards) {
+                card.style.display = "";
+            } else {
+                card.style.display = "none";
+            }
+
+        });
+
+        if (cards.length <= initialCards) {
+            button.style.display = "none";
+        } else {
+            button.style.display = "inline-block";
+
+            button.innerHTML = expanded
+                ? 'See Less <i class="bi bi-chevron-up ms-1"></i>'
+                : 'See More <i class="bi bi-chevron-down ms-1"></i>';
+        }
+
+    }
+
+    if (button) {
+
+        button.addEventListener("click", function () {
+
+            expanded = !expanded;
+
+            showCards();
+
+        });
+
+        showCards();
+
+    }
+
+});
+</script>
 
     <!-- Teachers Section -->
     <div class="teachers-section" id="faculty">
