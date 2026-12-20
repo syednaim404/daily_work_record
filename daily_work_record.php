@@ -1,139 +1,147 @@
 <?php
 include 'header.php';
-$advocateid = $_GET["advocate-id"];
-$bbaid = $_GET["bbaid"];
-$redalert = "";
+// header.php থেকে আসছে: $conn, $today, $userid, $ip
+
 $done = "";
-$searchsql = "SELECT * FROM advocatelist WHERE aid='$advocateid'";
-$searchresult = mysqli_query($conn, $searchsql);
-$searchcount = mysqli_num_rows($searchresult);
-if ($searchcount > 0) {
-    $row = mysqli_fetch_assoc($searchresult);
-    $aid = $row["aid"];
-    $aname = $row["banglaname"];
-    $mobile = $row["amobile"];
-    $fatherorhusband = $row["afname"];
-    $sanadno = $row["asanadno"];
-    $adoentroll = $row["adoentroll"];
-    $adoentroll = date("d-m-Y", strtotime($adoentroll));
-}
-if (isset($_POST['sumbit'])) {
-    $renewFee = $_POST['renewFee'];
-    $renewFine = $_POST['renewFine'];
-    $bf = $_POST['bf'];
-    $bfFine = $_POST['bfFine'];
-    $reliefFee = $_POST['reliefFee'];
-    $others = $_POST['others'];
-    $total = $_POST['total'];
-    $comment = $_POST['comment'];
-    $paid_year = $_POST['paid_year'];
-    if ($paid_year < 2022 || $paid_year > 2050) {
-        $done = "<h4 class='done'>Paid Year Not correct</h4> ";
+$edit = array("id" => "", "bba_id" => "", "designation" => "", "serial_no" => "", "session" => "");
+
+/* ---------- DELETE ---------- */
+if (isset($_POST['delete'])) {
+    $id = (int)$_POST['id'];
+    $stmt = mysqli_prepare($conn, "DELETE FROM `committee` WHERE `id` = ?");
+    mysqli_stmt_bind_param($stmt, "i", $id);
+    if (mysqli_stmt_execute($stmt)) {
+        $done = "<h4 class='done'>Record deleted successfully</h4>";
     } else {
+        $done = "<h4 class='done'>Error : " . htmlspecialchars(mysqli_error($conn)) . "</h4>";
+    }
+    mysqli_stmt_close($stmt);
+}
 
-        //echo "Name - $name <br> Father: $fname <br> $enrollDate <br> $sanadNo <br> $renewFee <br> $renewFine <br> $bf <br> $bfFine <br> $reliefFee <br> $others <br> $total";
-        $sql = ("INSERT INTO bar_council_fee (datetime,uid,uip,aid,bbaid,name,mobile,father_or_husband,sanad,date_of_enroll,paid_year,renewal_fee,renewal_fine,bf,bf_fine,relief,others,total,comment,trxid) VALUES ('$today','$userid','$ip','$advocateid','$bbaid','$aname','$mobile','$fatherorhusband','$sanadno','$adoentroll','$paid_year','$renewFee','$renewFine','$bf','$bfFine','$reliefFee','$others','$total','$comment','$random_digit')");
-        if (mysqli_query($conn, $sql)) {
+/* ---------- CREATE / UPDATE ---------- */
+if (isset($_POST['submit'])) {
+    $id          = (int)$_POST['id'];
+    $bba_id      = trim($_POST['bba_id']);
+    $designation = trim($_POST['designation']);
+    $serial_no   = (int)$_POST['serial_no'];
+    $session     = trim($_POST['session']);
 
-            $done = "<h4 class='done'>New record created successfully <a href='barcouncilfee_print.php?advocateid=$aid&transaction=$random_digit'>PRINT PREVIEW</a></h4> ";
+    if ($bba_id === "" || $designation === "" || $session === "") {
+        $done = "<h4 class='done'>BBA ID, Designation ও Session অবশ্যই দিতে হবে</h4>";
+        $edit = array("id" => $id ? $id : "", "bba_id" => $bba_id, "designation" => $designation, "serial_no" => $serial_no, "session" => $session);
+    } else {
+        if ($id > 0) {
+            // UPDATE: updated_at / updated_by / updated_ip অটো
+            $stmt = mysqli_prepare($conn, "UPDATE `committee` SET `bba_id`=?, `designation`=?, `serial_no`=?, `session`=?, `updated_at`=?, `updated_by`=?, `updated_ip`=? WHERE `id`=?");
+            mysqli_stmt_bind_param($stmt, "ssissssi", $bba_id, $designation, $serial_no, $session, $today, $userid, $ip, $id);
+            $msg = "Record updated successfully";
         } else {
-            "Error : " . $sql . "<br" . mysqli_error($conn);
+            // CREATE: created_at / created_by / created_ip অটো
+            $stmt = mysqli_prepare($conn, "INSERT INTO `committee` (`bba_id`, `designation`, `serial_no`, `session`, `created_at`, `created_by`, `created_ip`) VALUES (?,?,?,?,?,?,?)");
+            mysqli_stmt_bind_param($stmt, "ssissss", $bba_id, $designation, $serial_no, $session, $today, $userid, $ip);
+            $msg = "New record created successfully";
         }
+        if (mysqli_stmt_execute($stmt)) {
+            $done = "<h4 class='done'>" . $msg . "</h4>";
+        } else {
+            $done = "<h4 class='done'>Error : " . htmlspecialchars(mysqli_error($conn)) . "</h4>";
+            $edit = array("id" => $id ? $id : "", "bba_id" => $bba_id, "designation" => $designation, "serial_no" => $serial_no, "session" => $session);
+        }
+        mysqli_stmt_close($stmt);
     }
 }
 
+/* ---------- EDIT: ফর্মে পুরনো ডাটা লোড ---------- */
+if (isset($_GET['edit'])) {
+    $eid = (int)$_GET['edit'];
+    $eres = mysqli_query($conn, "SELECT `id`, `bba_id`, `designation`, `serial_no`, `session` FROM `committee` WHERE `id` = $eid");
+    if ($eres && mysqli_num_rows($eres) > 0) {
+        $edit = mysqli_fetch_assoc($eres);
+    }
+}
 
+/* ---------- READ: তালিকা ---------- */
+$listres = mysqli_query($conn, "SELECT * FROM `committee` ORDER BY `session` DESC, `serial_no` ASC");
 ?>
 
-
 <section class="sec">
-    <h2 style="width:348px; margin-left:36%;">Bar Council Form</h2>
+    <h2 style="width:348px; margin-left:36%;">Committee</h2>
 
-    <?php echo $redalert, $done; ?>
+    <?php echo $done; ?>
 
     <div class="row">
         <div class="PI">
 
-            <form action="" method="POST">
+            <form action="committee.php" method="POST">
+                <input type="hidden" name="id" value="<?php echo htmlspecialchars($edit['id']); ?>">
                 <div class="frm">
-                    <label>Advovate id : </label> <input type="number" name="adid" value="<?php echo $advocateid; ?>" readonly><br>
-                    <label>BBA id : </label> <input type="text" name="bbaid" value="<?php echo $bbaid; ?>" readonly><br>
+                    <label>BBA ID :</label>
+                    <input type="text" name="bba_id" value="<?php echo htmlspecialchars($edit['bba_id']); ?>" required><br>
 
-                    <label for="">Name:</label>
-                    <input type="text" name="name" value="<?php echo $aname; ?>" readonly>
-                    <input type="hidden" name="mobile" value="<?php echo $mobile; ?>">
-                    <br>
+                    <label>Designation :</label>
+                    <input type="text" name="designation" value="<?php echo htmlspecialchars($edit['designation']); ?>" required><br>
 
+                    <label>Serial No :</label>
+                    <input type="number" name="serial_no" min="0" value="<?php echo htmlspecialchars($edit['serial_no']); ?>"><br>
 
-
-                    <label for="">Father/Husband Name:</label>
-                    <input type="text" name="fname" value="<?php echo $fatherorhusband; ?>" readonly><br>
-                    <label for="">Sanad No:</label>
-                    <input type="text" name="sanadNo" value="<?php echo $sanadno; ?>" readonly><br>
-
-                    <label for="">Date of Enrollment:</label>
-                    <input type="text" name="enrollDate" value="<?php echo $adoentroll; ?>" readonly><br>
-
-                    <label for="">Paid For Year:</label>
-                    <input type="number" name="paid_year" value="" min="2022" max="2050" required><br>
-
-
-                    <label for="">Renewal Fee:</label>
-                    <input type="number" name="renewFee" onkeyup="totalFee()" id="renewFee"><br>
-
-
-
-                    <label for="">Renewal Fine:</label>
-                    <input type="number" name="renewFine" onkeyup="totalFee()" id="renewFine"><br>
-
-
-
-                    <label for="">BF</label>
-                    <input type="number" name="bf" onkeyup="totalFee()" id="bf"><br>
-
-
-
-                    <label for="">BF Fine</label>
-                    <input type="number" name="bfFine" onkeyup="totalFee()" id="bfFine"><br>
-
-
-
-                    <label for="">Relief Fee</label>
-                    <input type="number" name="reliefFee" onkeyup="totalFee()" id="reliefFee"><br>
-
-
-
-                    <label for="">Others</label>
-                    <input type="number" name="others" onkeyup="totalFee()" id="others"><br>
-
-
-
-                    <label for="">Total</label>
-                    <input type="number" name="total" id="total"><br>
-                    <label> Comment: </label> <textarea name="comment"></textarea><br>
+                    <label>Session :</label>
+                    <input type="text" name="session" placeholder="যেমন: 2025-2026" value="<?php echo htmlspecialchars($edit['session']); ?>" required><br>
                 </div>
-                <input type="submit" name="sumbit" value="Submit">
+                <input type="submit" name="submit" value="<?php echo $edit['id'] ? 'Update' : 'Submit'; ?>">
+                <?php if ($edit['id']) { ?>
+                    <a href="committee.php">Cancel</a>
+                <?php } ?>
             </form>
-
 
         </div>
     </div>
-    <script>
-        function totalFee() {
-            let renewFee = document.getElementById("renewFee").value;
-            let renewFine = document.getElementById("renewFine").value;
-            let bf = document.getElementById("bf").value;
-            let bfFine = document.getElementById("bfFine").value;
-            let reliefFee = document.getElementById("reliefFee").value;
-            let others = document.getElementById("others").value;
 
-            const total = +renewFee + +renewFine + +bf + +bfFine + +reliefFee + +others;
+    <div class="row" style="margin-top:25px; overflow-x:auto;">
+        <table border="1" cellpadding="6" cellspacing="0" style="width:100%; border-collapse:collapse; text-align:center;">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>BBA ID</th>
+                    <th>Designation</th>
+                    <th>Serial No</th>
+                    <th>Session</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php
+                $sl = 0;
+                if ($listres && mysqli_num_rows($listres) > 0) {
+                    while ($r = mysqli_fetch_assoc($listres)) {
+                        $sl++;
+                ?>
+                        <tr>
+                            <td><?php echo $sl; ?></td>
+                            <td><?php echo htmlspecialchars($r['bba_id']); ?></td>
+                            <td><?php echo htmlspecialchars($r['designation']); ?></td>
+                            <td><?php echo htmlspecialchars($r['serial_no']); ?></td>
+                            <td><?php echo htmlspecialchars($r['session']); ?></td>
+                            <td>
+                                <a href="committee.php?edit=<?php echo (int)$r['id']; ?>">Edit</a>
+                                <form action="committee.php" method="POST" style="display:inline;" onsubmit="return confirm('সত্যিই ডিলিট করতে চান?');">
+                                    <input type="hidden" name="id" value="<?php echo (int)$r['id']; ?>">
+                                    <input type="submit" name="delete" value="Delete">
+                                </form>
+                            </td>
+                        </tr>
+                    <?php
+                    }
+                } else {
+                    ?>
+                    <tr>
+                        <td colspan="6">কোনো রেকর্ড নেই</td>
+                    </tr>
+                <?php } ?>
+            </tbody>
+        </table>
+    </div>
+</section>
 
-            document.getElementById('total').value = total;
-        }
-    </script>
-
-    <?php
-    include 'footer.php';
-
-    ?>
+<?php
+include 'footer.php';
+?>
