@@ -1,125 +1,139 @@
 <?php
-// include('header.php');
-if (!isset($uid)) {
-	header('location: error_500.php');
+include 'header.php';
+$advocateid = $_GET["advocate-id"];
+$bbaid = $_GET["bbaid"];
+$redalert = "";
+$done = "";
+$searchsql = "SELECT * FROM advocatelist WHERE aid='$advocateid'";
+$searchresult = mysqli_query($conn, $searchsql);
+$searchcount = mysqli_num_rows($searchresult);
+if ($searchcount > 0) {
+    $row = mysqli_fetch_assoc($searchresult);
+    $aid = $row["aid"];
+    $aname = $row["banglaname"];
+    $mobile = $row["amobile"];
+    $fatherorhusband = $row["afname"];
+    $sanadno = $row["asanadno"];
+    $adoentroll = $row["adoentroll"];
+    $adoentroll = date("d-m-Y", strtotime($adoentroll));
+}
+if (isset($_POST['sumbit'])) {
+    $renewFee = $_POST['renewFee'];
+    $renewFine = $_POST['renewFine'];
+    $bf = $_POST['bf'];
+    $bfFine = $_POST['bfFine'];
+    $reliefFee = $_POST['reliefFee'];
+    $others = $_POST['others'];
+    $total = $_POST['total'];
+    $comment = $_POST['comment'];
+    $paid_year = $_POST['paid_year'];
+    if ($paid_year < 2022 || $paid_year > 2050) {
+        $done = "<h4 class='done'>Paid Year Not correct</h4> ";
+    } else {
+
+        //echo "Name - $name <br> Father: $fname <br> $enrollDate <br> $sanadNo <br> $renewFee <br> $renewFine <br> $bf <br> $bfFine <br> $reliefFee <br> $others <br> $total";
+        $sql = ("INSERT INTO bar_council_fee (datetime,uid,uip,aid,bbaid,name,mobile,father_or_husband,sanad,date_of_enroll,paid_year,renewal_fee,renewal_fine,bf,bf_fine,relief,others,total,comment,trxid) VALUES ('$today','$userid','$ip','$advocateid','$bbaid','$aname','$mobile','$fatherorhusband','$sanadno','$adoentroll','$paid_year','$renewFee','$renewFine','$bf','$bfFine','$reliefFee','$others','$total','$comment','$random_digit')");
+        if (mysqli_query($conn, $sql)) {
+
+            $done = "<h4 class='done'>New record created successfully <a href='barcouncilfee_print.php?advocateid=$aid&transaction=$random_digit'>PRINT PREVIEW</a></h4> ";
+        } else {
+            "Error : " . $sql . "<br" . mysqli_error($conn);
+        }
+    }
 }
 
 
-
-if (isset($_GET['delete'])) {
-	$id = $_GET['mdid'];
-	$table = "tbl_mrkdis";
-	deletedata($table, $id);
-}
-
-
-
 ?>
-<div class='container-fluid printarea' id='printableArea'>
-	<div class='row'>
-		<div class='col-md-12'>
-			<h3>
-				<center>Subjectwise Marks All Class</center>
-			</h3>
-			<?php
-			//$data = single_condition_select("attendance", "type","$type");
-			$data = get_posts("tbl_mrkdis");
-			echo "<div class='table-responsive'>
- <table class='datatable table table-striped table-bordered'>
-<thead>
-<tr>
-<td>Class</td>
-<td>Exam Policy</td>
-<td>Divition</td>
-<td>Session/Year</td>
-<td>Subject Name</td>
-<td>Sub. Total</td>
-<td>Sub. Pass</td>
-<td>Ob. Total</td>
-<td>Ob. Pass</td>
-<td>Prac. Total</td>
-<td>Prac. Pass</td>
-<td>Class Test</td>
-<td>Class Test Pass</td>
-<td>SBA</td>
-<td>Total</td>
-<td>Pass</td>";
-			if ($ac_type == 'teacher') {
-			} else {
-				echo "<td>Action</td>";
-			}
-			echo "</tr>
-</thead>";
-			while ($row = mysqli_fetch_array($data['query'])) {
-			    	$id =	$row['id'];
-				$class =	$row['class'];
-				$exam_policy =	$row['exam_policy'];
-				$divition =	$row['divition'];
-				$year =	$row['year'];
-				$sub =	$row['sub_name'];
-				$subt =	$row['sub_total'];
-				$subp =	$row['sub_pass'];
-				$obt =	$row['ob_total'];
-				$obp =	$row['ob_pass'];
-				$pract =	$row['prac_total'];
-				$pracp =	$row['prac_pass'];
-				$vivap =	$row['viva_pass'];
-				$vivat =	$row['viva_total'];
-				$sba =	$row['sba'];
-				$total =	$row['total'];
-				$pass =	$row['pass'];
-				echo "
-<tr>
-	<td>$class</td>
-	<td>$exam_policy</td>
-<td>$divition</td>
-<td>$year</td>
-<td>$sub</td>
-<td>$subt</td>
-<td>$subp</td>
-<td>$obt</td>
-<td>$obp</td>
-<td>$pract</td>
-<td>$pracp</td>
-<td>$vivat</td>
-<td>$vivap</td>
-<td>$sba</td>
-<td>$total</td>
-<td>$pass</td>";
-				if ($ac_type == 'teacher') {
-				} else {
-					echo "<td>
-						<a href='index.php?action=marks_entry&edit=1&mdid=$id' class='btn btn-success btn-sm'>Edit</a>
-						<a href='index.php?action=marks_entry_view&delete=1&mdid=$id' class='btn btn-danger btn-sm'>Delete</a>
-					</td>";
-				}
-				echo "</tr>";
-			}
-			echo "</table></div>";
-			?>
-		</div>
-	</div>
-</div>
-<br>
-<div style='text-align:center;'><input type="button" onclick="printDiv('printableArea')" value="print" /></div><br>
-<script>
-	$(document).ready(function() {
-
-		var table = $(".datatable").DataTable({
-            pageLength : 10,
-			// "order": [
-			// 	[1, "asc"]
-			// ],
-			columnDefs: [{ type: 'natural', targets: '_all'}],
-			order: [
-				[0, 'desc']
-			]			
-		});
 
 
-		
-	});
-</script>
-<?php
-// include('footer.php');
-?>
+<section class="sec">
+    <h2 style="width:348px; margin-left:36%;">Bar Council Form</h2>
+
+    <?php echo $redalert, $done; ?>
+
+    <div class="row">
+        <div class="PI">
+
+            <form action="" method="POST">
+                <div class="frm">
+                    <label>Advovate id : </label> <input type="number" name="adid" value="<?php echo $advocateid; ?>" readonly><br>
+                    <label>BBA id : </label> <input type="text" name="bbaid" value="<?php echo $bbaid; ?>" readonly><br>
+
+                    <label for="">Name:</label>
+                    <input type="text" name="name" value="<?php echo $aname; ?>" readonly>
+                    <input type="hidden" name="mobile" value="<?php echo $mobile; ?>">
+                    <br>
+
+
+
+                    <label for="">Father/Husband Name:</label>
+                    <input type="text" name="fname" value="<?php echo $fatherorhusband; ?>" readonly><br>
+                    <label for="">Sanad No:</label>
+                    <input type="text" name="sanadNo" value="<?php echo $sanadno; ?>" readonly><br>
+
+                    <label for="">Date of Enrollment:</label>
+                    <input type="text" name="enrollDate" value="<?php echo $adoentroll; ?>" readonly><br>
+
+                    <label for="">Paid For Year:</label>
+                    <input type="number" name="paid_year" value="" min="2022" max="2050" required><br>
+
+
+                    <label for="">Renewal Fee:</label>
+                    <input type="number" name="renewFee" onkeyup="totalFee()" id="renewFee"><br>
+
+
+
+                    <label for="">Renewal Fine:</label>
+                    <input type="number" name="renewFine" onkeyup="totalFee()" id="renewFine"><br>
+
+
+
+                    <label for="">BF</label>
+                    <input type="number" name="bf" onkeyup="totalFee()" id="bf"><br>
+
+
+
+                    <label for="">BF Fine</label>
+                    <input type="number" name="bfFine" onkeyup="totalFee()" id="bfFine"><br>
+
+
+
+                    <label for="">Relief Fee</label>
+                    <input type="number" name="reliefFee" onkeyup="totalFee()" id="reliefFee"><br>
+
+
+
+                    <label for="">Others</label>
+                    <input type="number" name="others" onkeyup="totalFee()" id="others"><br>
+
+
+
+                    <label for="">Total</label>
+                    <input type="number" name="total" id="total"><br>
+                    <label> Comment: </label> <textarea name="comment"></textarea><br>
+                </div>
+                <input type="submit" name="sumbit" value="Submit">
+            </form>
+
+
+        </div>
+    </div>
+    <script>
+        function totalFee() {
+            let renewFee = document.getElementById("renewFee").value;
+            let renewFine = document.getElementById("renewFine").value;
+            let bf = document.getElementById("bf").value;
+            let bfFine = document.getElementById("bfFine").value;
+            let reliefFee = document.getElementById("reliefFee").value;
+            let others = document.getElementById("others").value;
+
+            const total = +renewFee + +renewFine + +bf + +bfFine + +reliefFee + +others;
+
+            document.getElementById('total').value = total;
+        }
+    </script>
+
+    <?php
+    include 'footer.php';
+
+    ?>
