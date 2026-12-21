@@ -1,462 +1,447 @@
 <?php
-// আউটপুট বাফারিং চালু: header.php এর আগে, যাতে নিচে header("Location") কাজ করে
+// Output buffering
 ob_start();
 include 'header.php';
+
 // header.php থেকে আসছে: $conn, $today, $userid, $ip
 
-// রিডাইরেক্ট ফাংশন (Post/Redirect/Get): রিফ্রেশ দিলে আর ডাটা ডুপ্লিকেট হবে না
+// ---------- REDIRECT FUNCTION ----------
 function go_to($url)
 {
-	if (!headers_sent()) {
-		header("Location: " . $url);
-		exit;
-	}
-	echo "<script>window.location.href=" . json_encode($url) . ";</script>";
-	exit;
+    if (!headers_sent()) {
+        header("Location: " . $url);
+        exit;
+    }
+
+    echo "<script>window.location.href=" . json_encode($url) . ";</script>";
+    exit;
 }
 
+// ---------- DEFAULT DATA ----------
 $done = "";
 
 $edit = array(
-	"id" => "",
-	"bba_id" => "",
-	"designation" => "",
-	"serial_no" => "",
-	"session" => ""
+    "nid" => "",
+    "type" => "",
+    "date" => "",
+    "name" => ""
 );
 
-// ---------- সফল মেসেজ (রিডাইরেক্টের পর URL থেকে) ----------
+// ---------- SUCCESS MESSAGE ----------
 $flash = array(
-	"created" => "New record created successfully",
-	"updated" => "Record updated successfully",
-	"deleted" => "Record deleted successfully"
+    "created" => "New notice created successfully",
+    "updated" => "Notice updated successfully",
+    "deleted" => "Notice deleted successfully"
 );
+
 if (isset($_GET['msg']) && isset($flash[$_GET['msg']])) {
-	$done = "<h4 class='done'>" . $flash[$_GET['msg']] . "</h4>";
+    $done = "<h4 class='done'>" . $flash[$_GET['msg']] . "</h4>";
 }
 
 // ---------- VIEW MODE ----------
 $view_mode = isset($_GET['view']) && $_GET['view'] == '1';
 
-// ---------- SEARCH ----------
-$search = isset($_GET['search']) ? trim($_GET['search']) : '';
-
 // ---------- DELETE ----------
 if (isset($_POST['delete'])) {
 
-	$id = (int)$_POST['id'];
+    $id = (int)$_POST['id'];
 
-	$stmt = mysqli_prepare($conn, "DELETE FROM `committee` WHERE `id` = ?");
-	mysqli_stmt_bind_param($stmt, "i", $id);
+    $stmt = mysqli_prepare(
+        $conn,
+        "DELETE FROM `notices` WHERE `nid` = ?"
+    );
 
-	if (mysqli_stmt_execute($stmt)) {
-		mysqli_stmt_close($stmt);
-		// সফল হলে রিডাইরেক্ট: তালিকা ও সার্চ আগের মতোই থাকবে
-		go_to("committee.php?view=1&search=" . urlencode($search) . "&msg=deleted");
-	} else {
-		$done = "<h4 class='done'>Error : " . htmlspecialchars(mysqli_error($conn)) . "</h4>";
-	}
+    mysqli_stmt_bind_param($stmt, "i", $id);
 
-	mysqli_stmt_close($stmt);
+    if (mysqli_stmt_execute($stmt)) {
+
+        mysqli_stmt_close($stmt);
+
+        go_to("notices.php?view=1&msg=deleted");
+
+    } else {
+
+        $done = "<h4 class='done'>Error : " .
+            htmlspecialchars(mysqli_error($conn)) . "</h4>";
+    }
+
+    mysqli_stmt_close($stmt);
 }
 
 // ---------- CREATE / UPDATE ----------
 if (isset($_POST['submit'])) {
 
-	$id          = (int)$_POST['id'];
-	$bba_id      = trim($_POST['bba_id']);
-	$designation = trim($_POST['designation']);
-	$serial_no   = (int)$_POST['serial_no'];
-	$session     = trim($_POST['session']);
+    $id   = (int)$_POST['nid'];
+    $type = trim($_POST['type']);
+    $date = trim($_POST['date']);
+    $name = trim($_POST['name']);
 
-	if ($bba_id === "" || $designation === "" || $session === "") {
+    if ($type === "" || $date === "" || $name === "") {
 
-		$done = "<h4 class='done'>BBA ID, Designation ও Session অবশ্যই দিতে হবে</h4>";
+        $done = "<h4 class='done'>Type, Date ও Name অবশ্যই দিতে হবে</h4>";
 
-		$edit = array(
-			"id" => $id ? $id : "",
-			"bba_id" => $bba_id,
-			"designation" => $designation,
-			"serial_no" => $serial_no,
-			"session" => $session
-		);
-	} else {
+        $edit = array(
+            "nid" => $id ? $id : "",
+            "type" => $type,
+            "date" => $date,
+            "name" => $name
+        );
 
-		if ($id > 0) {
+    } else {
 
-			// UPDATE
-			$stmt = mysqli_prepare(
-				$conn,
-				"UPDATE `committee`
-                SET `bba_id`=?, `designation`=?, `serial_no`=?,
-                `session`=?, `updated_at`=?, `updated_by`=?, `updated_ip`=?
-                WHERE `id`=?"
-			);
+        if ($id > 0) {
 
-			mysqli_stmt_bind_param(
-				$stmt,
-				"ssissssi",
-				$bba_id,
-				$designation,
-				$serial_no,
-				$session,
-				$today,
-				$userid,
-				$ip,
-				$id
-			);
+            // UPDATE
+            $stmt = mysqli_prepare(
+                $conn,
+                "UPDATE `notices`
+                SET `type`=?, `date`=?, `name`=?,
+                `updatetime`=?, `upid`=?, `upip`=?
+                WHERE `nid`=?"
+            );
 
-			$okmsg = "updated";
-		} else {
+            mysqli_stmt_bind_param(
+                $stmt,
+                "ssssssi",
+                $type,
+                $date,
+                $name,
+                $today,
+                $userid,
+                $ip,
+                $id
+            );
 
-			// CREATE
-			$stmt = mysqli_prepare(
-				$conn,
-				"INSERT INTO `committee`
-                (`bba_id`, `designation`, `serial_no`, `session`,
-                `created_at`, `created_by`, `created_ip`)
-                VALUES (?,?,?,?,?,?,?)"
-			);
+            $okmsg = "updated";
 
-			mysqli_stmt_bind_param(
-				$stmt,
-				"ssissss",
-				$bba_id,
-				$designation,
-				$serial_no,
-				$session,
-				$today,
-				$userid,
-				$ip
-			);
+        } else {
 
-			$okmsg = "created";
-		}
+            // CREATE
+            $stmt = mysqli_prepare(
+                $conn,
+                "INSERT INTO `notices`
+                (`datetime`, `ip`, `type`, `date`, `name`)
+                VALUES (?, ?, ?, ?, ?)"
+            );
 
-		if (mysqli_stmt_execute($stmt)) {
+            mysqli_stmt_bind_param(
+                $stmt,
+                "sssss",
+                $today,
+                $ip,
+                $type,
+                $date,
+                $name
+            );
 
-			mysqli_stmt_close($stmt);
-			// সফল হলে রিডাইরেক্ট: নতুন খালি ফর্ম, রিফ্রেশ দিলে আর সাবমিট হবে না
-			go_to("committee.php?msg=" . $okmsg);
-		} else {
+            $okmsg = "created";
+        }
 
-			$done = "<h4 class='done'>Error : " . htmlspecialchars(mysqli_error($conn)) . "</h4>";
+        if (mysqli_stmt_execute($stmt)) {
 
-			$edit = array(
-				"id" => $id ? $id : "",
-				"bba_id" => $bba_id,
-				"designation" => $designation,
-				"serial_no" => $serial_no,
-				"session" => $session
-			);
-		}
+            mysqli_stmt_close($stmt);
 
-		mysqli_stmt_close($stmt);
-	}
+            go_to("notices.php?msg=" . $okmsg);
+
+        } else {
+
+            $done = "<h4 class='done'>Error : " .
+                htmlspecialchars(mysqli_error($conn)) . "</h4>";
+
+            $edit = array(
+                "nid" => $id ? $id : "",
+                "type" => $type,
+                "date" => $date,
+                "name" => $name
+            );
+        }
+
+        mysqli_stmt_close($stmt);
+    }
 }
 
 // ---------- EDIT ----------
 if (isset($_GET['edit'])) {
 
-	$eid = (int)$_GET['edit'];
+    $eid = (int)$_GET['edit'];
 
-	$eres = mysqli_query(
-		$conn,
-		"SELECT `id`, `bba_id`, `designation`, `serial_no`, `session`
-        FROM `committee` WHERE `id` = $eid"
-	);
+    $eres = mysqli_query(
+        $conn,
+        "SELECT `nid`, `type`, `date`, `name`
+        FROM `notices` WHERE `nid` = $eid"
+    );
 
-	if ($eres && mysqli_num_rows($eres) > 0) {
-		$edit = mysqli_fetch_assoc($eres);
-	}
+    if ($eres && mysqli_num_rows($eres) > 0) {
+        $edit = mysqli_fetch_assoc($eres);
+    }
 
-	$view_mode = false;
+    $view_mode = false;
 }
 
 // ---------- READ ----------
 $listres = false;
+
 if ($view_mode) {
 
-	$sql = "SELECT * FROM `committee`";
+    $sql = "SELECT `nid`, `type`, `date`, `name`
+            FROM `notices`
+            ORDER BY `nid` DESC";
 
-	if ($search !== "") {
-
-		$sql .= " WHERE `session` LIKE '%" .
-			mysqli_real_escape_string($conn, $search) .
-			"%' OR `bba_id` LIKE '%" .
-			mysqli_real_escape_string($conn, $search) .
-			"%'";
-	}
-
-	$sql .= " ORDER BY `session` DESC, `serial_no` ASC";
-
-	$listres = mysqli_query($conn, $sql);
+    $listres = mysqli_query($conn, $sql);
 }
 
 ?>
 
 <style>
-	.action-btn {
-		display: inline-block;
-		padding: 6px 14px;
-		background: #333;
-		color: #fff;
-		text-decoration: none;
-		border: none;
-		border-radius: 4px;
-		cursor: pointer;
-		font-size: 14px;
-	}
+    .action-btn {
+        display: inline-block;
+        padding: 6px 14px;
+        background: #333;
+        color: #fff;
+        text-decoration: none;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 14px;
+    }
 
-	.action-btn:hover {
-		background: #555;
-		color: #fff;
-	}
+    .action-btn:hover {
+        background: #555;
+        color: #fff;
+    }
 
-	.action-group {
-		display: flex;
-		justify-content: center;
-		align-items: center;
-		gap: 5px;
-	}
+    .action-group {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 5px;
+        flex-wrap: wrap;
+    }
 
-	.action-group form {
-		margin: 0;
-	}
+    .action-group form {
+        margin: 0;
+    }
 
-	/* Search Input and Button */
-	.search-box {
-		display: flex;
-		align-items: center;
-		gap: 8px;
-		margin-bottom: 20px;
-		flex-wrap: wrap;
-	}
+    .notice-table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: center;
+        table-layout: fixed;
+    }
 
-	.search-box input[type="text"] {
-		width: 250px;
-		padding: 7px 10px;
-		margin: 0;
-	}
+    .notice-table th,
+    .notice-table td {
+        padding: 8px;
+        overflow-wrap: anywhere;
+        vertical-align: middle;
+    }
 
-	.search-box input[type="submit"] {
-		margin: 0;
-	}
+    .notice-table th:last-child {
+        width: 190px;
+    }
+
+    .notice-table td:last-child {
+        width: 190px;
+    }
+
+    .notice-list {
+        width: 100%;
+        max-width: 100%;
+        margin: 25px auto 0;
+    }
+
+    .notice-list table {
+        margin: 0 auto;
+    }
+
+    @media (max-width: 600px) {
+        .notice-table th,
+        .notice-table td {
+            padding: 5px;
+            font-size: 12px;
+        }
+
+        .notice-table th:last-child,
+        .notice-table td:last-child {
+            width: 125px;
+        }
+
+        .action-btn {
+            padding: 5px 8px;
+            font-size: 12px;
+        }
+    }
 </style>
-
 
 <section class="sec">
 
-	<h2 style="width:348px; margin-left:36%;">
-		<?php echo $view_mode ? 'Committee List' : 'Committee'; ?>
-	</h2>
+    <h2 style="width:348px; margin-left:36%;">
+        <?php echo $view_mode ? 'Notice List' : 'Notices'; ?>
+    </h2>
 
-	<?php echo $done; ?>
+    <?php echo $done; ?>
 
+    <?php if (!$view_mode) { ?>
 
-	<?php if (!$view_mode) { ?>
+        <!-- CREATE / UPDATE FORM -->
 
-		<!-- CREATE / UPDATE FORM -->
+        <div class="row">
 
-		<div class="row">
+            <div class="PI">
 
-			<div class="PI">
+                <form action="notices.php" method="POST">
 
-				<form action="committee.php" method="POST">
+                    <input type="hidden" name="nid"
+                        value="<?php echo htmlspecialchars($edit['nid']); ?>">
 
-					<input type="hidden" name="id"
-						value="<?php echo htmlspecialchars($edit['id']); ?>">
+                    <div class="frm">
 
-					<div class="frm">
+                        <label>Type :</label>
 
-						<label>BBA ID :</label>
+                        <input type="text" name="type"
+                            value="<?php echo htmlspecialchars($edit['type']); ?>"
+                            required><br>
 
-						<input type="text" name="bba_id"
-							value="<?php echo htmlspecialchars($edit['bba_id']); ?>"
-							required><br>
+                        <label>Date :</label>
 
+                        <input type="date" name="date"
+                            value="<?php echo htmlspecialchars($edit['date']); ?>"
+                            required><br>
 
-						<label>Designation :</label>
+                        <label>Name :</label>
 
-						<input type="text" name="designation"
-							value="<?php echo htmlspecialchars($edit['designation']); ?>"
-							required><br>
+                        <input type="text" name="name"
+                            value="<?php echo htmlspecialchars($edit['name']); ?>"
+                            required><br>
 
+                    </div>
 
-						<label>Serial No :</label>
+                    <input type="submit" name="submit"
+                        value="<?php echo $edit['nid'] ? 'Update' : 'Submit'; ?>">
 
-						<input type="number" name="serial_no" min="0"
-							value="<?php echo htmlspecialchars($edit['serial_no']); ?>"><br>
+                    <?php if ($edit['nid']) { ?>
 
+                        <a href="notices.php" class="action-btn">
+                            Cancel
+                        </a>
 
-						<label>Session :</label>
+                    <?php } ?>
 
-						<input type="text" name="session"
-							placeholder="যেমন: 2025-2026"
-							value="<?php echo htmlspecialchars($edit['session']); ?>"
-							required><br>
+                    <a href="notices.php?view=1"
+                        target="_blank"
+                        class="action-btn">
+                        View
+                    </a>
 
-					</div>
+                </form>
 
+            </div>
 
-					<input type="submit" name="submit"
-						value="<?php echo $edit['id'] ? 'Update' : 'Submit'; ?>">
-						<?php if ($edit['id']) { ?>
+        </div>
 
-						<a href="committee.php" class="action-btn">
-							Cancel
-						</a>
+    <?php } else { ?>
 
-					<?php } ?>
+        <!-- NOTICE LIST -->
 
-					<a href="committee.php?view=1"
-						target="_blank"
-						class="action-btn">
-						View
-					</a>
+        <div class="row notice-list">
 
-					
+            <table border="1" cellpadding="6" cellspacing="0"
+                class="notice-table">
 
-				</form>
+                <thead>
 
-			</div>
+                    <tr>
+                        <th>#</th>
+                        <th>Type</th>
+                        <th>Date</th>
+                        <th>Name</th>
+                        <th>Action</th>
+                    </tr>
 
-		</div>
+                </thead>
 
+                <tbody>
 
-	<?php } else { ?>
+                    <?php
 
+                    $sl = 0;
 
-		<!-- SEARCH SECTION -->
+                    if ($listres && mysqli_num_rows($listres) > 0) {
 
-		<div class="row" style="display:flex; justify-content:center; width:100%;">
+                        while ($r = mysqli_fetch_assoc($listres)) {
 
-    <form action="committee.php" method="GET" class="search-box"
-        style="display:flex; justify-content:center; align-items:center; gap:8px; flex-wrap:wrap; margin:0 auto;">
+                            $sl++;
 
-        <input type="hidden" name="view" value="1">
+                    ?>
 
-        <input type="text"
-            name="search"
-            placeholder="Search by Session or BBA ID"
-            style="width:250px; max-width:100%; margin:0;"
-            value="<?php echo htmlspecialchars($search); ?>">
+                            <tr>
 
-        <input type="submit" value="Search" style="margin:0; width: 100px;">
+                                <td><?php echo $sl; ?></td>
 
-        
+                                <td>
+                                    <?php echo htmlspecialchars($r['type']); ?>
+                                </td>
 
-    </form>
+                                <td>
+                                    <?php echo htmlspecialchars($r['date']); ?>
+                                </td>
 
-</div>
+                                <td>
+                                    <?php echo htmlspecialchars($r['name']); ?>
+                                </td>
 
+                                <td>
 
-		<!-- COMMITTEE LIST -->
+                                    <div class="action-group">
 
-		<div class="row" style="margin-top:25px; overflow-x:auto;">
+                                        <a href="notices.php?edit=<?php echo htmlspecialchars($r['nid']); ?>"
+                                            class="action-btn">
+                                            Edit
+                                        </a>
 
-			<table border="1" cellpadding="6" cellspacing="0"
-				style="width:100%; border-collapse:collapse; text-align:center;">
+                                        <form action="notices.php?view=1"
+                                            method="POST"
+                                            onsubmit="return confirm('সত্যিই ডিলিট করতে চান?');">
 
-				<thead>
+                                            <input type="hidden" name="id"
+                                                value="<?php echo htmlspecialchars($r['nid']); ?>">
 
-					<tr>
-						<th>#</th>
-						<th>BBA ID</th>
-						<th>Designation</th>
-						<th>Serial No</th>
-						<th>Session</th>
-						<th>Action</th>
-					</tr>
+                                            <input type="submit" name="delete"
+                                                value="Delete"
+                                                class="action-btn"
+                                                style="background:#dc3545; color:#fff;">
 
-				</thead>
+                                        </form>
 
-				<tbody>
+                                    </div>
 
-					<?php
+                                </td>
 
-					$sl = 0;
+                            </tr>
 
-					if ($listres && mysqli_num_rows($listres) > 0) {
+                        <?php
 
-						while ($r = mysqli_fetch_assoc($listres)) {
+                        }
 
-							$sl++;
+                    } else {
 
-					?>
+                        ?>
 
-							<tr>
+                        <tr>
+                            <td colspan="5">কোনো Notice নেই</td>
+                        </tr>
 
-								<td><?php echo $sl; ?></td>
+                    <?php } ?>
 
-								<td>
-									<?php echo htmlspecialchars($r['bba_id']); ?>
-								</td>
+                </tbody>
 
-								<td>
-									<?php echo htmlspecialchars($r['designation']); ?>
-								</td>
+            </table>
 
-								<td>
-									<?php echo htmlspecialchars($r['serial_no']); ?>
-								</td>
+        </div>
 
-								<td>
-									<?php echo htmlspecialchars($r['session']); ?>
-								</td>
-
-								<td>
-
-									<div class="action-group">
-
-										<a href="committee.php?edit=<?php echo (int)$r['id']; ?>"
-											class="action-btn">
-											Edit
-										</a>
-
-										<form action="committee.php?view=1&search=<?php echo urlencode($search); ?>"
-											method="POST"
-											onsubmit="return confirm('সত্যিই ডিলিট করতে চান?');">
-
-											<input type="hidden" name="id"
-												value="<?php echo (int)$r['id']; ?>">
-
-											<input type="submit" name="delete"
-												value="Delete"
-												class="action-btn"
-												style="background:#dc3545; color:#fff; width: 100px">
-
-										</form>
-
-									</div>
-
-								</td>
-
-							</tr>
-
-						<?php
-
-						}
-					} else {
-
-						?>
-
-						<tr>
-							<td colspan="6">কোনো রেকর্ড নেই</td>
-						</tr>
-
-					<?php } ?>
-
-				</tbody>
-
-			</table>
-
-		</div>
-
-	<?php } ?>
+    <?php } ?>
 
 </section>
-
 
 <?php
 include 'footer.php';
