@@ -27,357 +27,293 @@ function remove_file($path)
     }
 }
 
+// ---------- IMAGE UPLOAD HELPER ----------
+// রিটার্ন: array(new_path_or_empty, error_message_or_empty)
+function upload_image($field, $target_dir)
+{
+    if (!isset($_FILES[$field]) || $_FILES[$field]['error'] === UPLOAD_ERR_NO_FILE) {
+        return array("", "");
+    }
+
+    if ($_FILES[$field]['error'] !== UPLOAD_ERR_OK) {
+        return array("", "File upload error (" . $field . ")");
+    }
+
+    $extension = strtolower(pathinfo($_FILES[$field]['name'], PATHINFO_EXTENSION));
+    $allowed   = array('jpg', 'jpeg', 'png', 'gif', 'webp', 'ico');
+
+    if ($_FILES[$field]['size'] > 3 * 1024 * 1024) {
+        return array("", "Sorry, your file is too large (" . $field . ")");
+    }
+
+    if (!in_array($extension, $allowed)) {
+        return array("", "Only JPG, JPEG, PNG, GIF, WEBP & ICO files are allowed (" . $field . ")");
+    }
+
+    if (getimagesize($_FILES[$field]['tmp_name']) === false) {
+        return array("", "Invalid image file (" . $field . ")");
+    }
+
+    if (!is_dir($target_dir) || !is_writable($target_dir)) {
+        return array("", "Upload directory is not available or writable");
+    }
+
+    $target_file = $target_dir . uniqid(true) . '.' . $extension;
+
+    if (!move_uploaded_file($_FILES[$field]['tmp_name'], $target_file)) {
+        return array("", "File upload failed (" . $field . ")");
+    }
+
+    return array($target_file, "");
+}
+
 // ---------- DEFAULT DATA ----------
 $done = "";
 
 $edit = array(
     "id" => "",
+    "logo" => "",
+    "favicon" => "",
+    "name" => "",
+    "name_bn" => "",
+    "weburl" => "",
+    "email" => "",
+    "address" => "",
+    "fbpage" => "",
     "title" => "",
-    "album" => "",
-    "category" => "",
-    "alt" => "",
-    "file" => ""
+    "description" => "",
+    "keyword" => "",
+    "phone" => "",
+    "map_address" => "",
+    "front_video" => ""
 );
 
 // ---------- SUCCESS MESSAGE ----------
 $flash = array(
-    "created" => "New photo added successfully",
-    "updated" => "Photo updated successfully",
-    "deleted" => "Photo deleted successfully"
+    "updated" => "Basic data updated successfully"
 );
 
 if (isset($_GET['msg']) && isset($flash[$_GET['msg']])) {
     $done = "<h4 class='done'>" . $flash[$_GET['msg']] . "</h4>";
 }
 
-// ---------- VIEW MODE ----------
-$view_mode = isset($_GET['view']) && $_GET['view'] == '1';
+// ---------- MODE ----------
+// ডিফল্টভাবে View mode; Edit এ ক্লিক করলে বা Update error হলে Edit mode
+$edit_mode = false;
 
-// ---------- DELETE ----------
-if (isset($_POST['delete'])) {
-
-    $id = (int)$_POST['id'];
-
-    // পুরোনো ফাইলের path আগে নিয়ে রাখি
-    $del_file = "";
-
-    $del_res = mysqli_query(
-        $conn,
-        "SELECT `file` FROM `gallery` WHERE `id` = $id"
-    );
-
-    if ($del_res && mysqli_num_rows($del_res) > 0) {
-
-        $del_data = mysqli_fetch_assoc($del_res);
-
-        $del_file = $del_data['file'];
-    }
-
-    $stmt = mysqli_prepare(
-        $conn,
-        "DELETE FROM `gallery` WHERE `id` = ?"
-    );
-
-    mysqli_stmt_bind_param($stmt, "i", $id);
-
-    if (mysqli_stmt_execute($stmt)) {
-
-        mysqli_stmt_close($stmt);
-
-        remove_file($del_file);
-
-        go_to("gallery.php?view=1&msg=deleted");
-
-    } else {
-
-        $done = "<h4 class='done'>Error : " .
-            htmlspecialchars(mysqli_stmt_error($stmt)) . "</h4>";
-
-        mysqli_stmt_close($stmt);
-    }
-}
-
-// ---------- CREATE / UPDATE ----------
+// ---------- UPDATE (শুধু আগে থেকে থাকা data) ----------
 if (isset($_POST['submit'])) {
 
-    $id       = (int)$_POST['id'];
-    $title    = trim($_POST['title']);
-    $album    = trim($_POST['album']);
-    $category = trim($_POST['category']);
-    $alt      = trim($_POST['alt']);
+    $id          = (int)$_POST['id'];
+    $name        = trim($_POST['name']);
+    $name_bn     = trim($_POST['name_bn']);
+    $weburl      = trim($_POST['weburl']);
+    $email       = trim($_POST['email']);
+    $address     = trim($_POST['address']);
+    $fbpage      = trim($_POST['fbpage']);
+    $title       = trim($_POST['title']);
+    $description = trim($_POST['description']);
+    $keyword     = trim($_POST['keyword']);
+    $phone       = trim($_POST['phone']);
+    $map_address = trim($_POST['map_address']);
+    $front_video = trim($_POST['front_video']);
 
     $target_dir = "uploads/";
-    $file = "";
-    $old_file = "";
-    $new_file_uploaded = false;
+    $logo = "";
+    $favicon = "";
+    $old_logo = "";
+    $old_favicon = "";
+    $new_logo = "";
+    $new_favicon = "";
+    $upload_error = "";
 
-    // ---------- GET OLD FILE ----------
-    if ($id > 0) {
-
-        $old_res = mysqli_query(
-            $conn,
-            "SELECT `file` FROM `gallery` WHERE `id` = $id"
-        );
-
-        if ($old_res && mysqli_num_rows($old_res) > 0) {
-
-            $old_data = mysqli_fetch_assoc($old_res);
-
-            $file = $old_data['file'];
-
-            $old_file = $old_data['file'];
-        }
-    }
-
-    // ---------- CHECK FILE ----------
-    $file_selected = (
-        isset($_FILES['file']) &&
-        $_FILES['file']['error'] !== UPLOAD_ERR_NO_FILE
+    // ---------- GET OLD DATA ----------
+    $old_res = mysqli_query(
+        $conn,
+        "SELECT `logo`, `favicon` FROM `basicdata` WHERE `id` = $id"
     );
 
-    $upload_valid = true;
+    if ($id > 0 && $old_res && mysqli_num_rows($old_res) > 0) {
 
-    // CREATE হলে File বাধ্যতামূলক (শুধু এটাই required)
-    if ($id <= 0 && !$file_selected) {
+        $old_data = mysqli_fetch_assoc($old_res);
 
-        $done = "<h4 class='done'>Please select an image</h4>";
-        $upload_valid = false;
-    }
+        $old_logo    = (string)$old_data['logo'];
+        $old_favicon = (string)$old_data['favicon'];
 
-    // ---------- FILE VALIDATION ----------
-    if ($file_selected && $upload_valid) {
+        $logo    = $old_logo;
+        $favicon = $old_favicon;
 
-        if ($_FILES['file']['error'] !== UPLOAD_ERR_OK) {
+        // ---------- FILE UPLOAD ----------
+        list($new_logo, $upload_error) = upload_image('logo', $target_dir);
 
-            $done = "<h4 class='done'>File upload error</h4>";
-            $upload_valid = false;
+        if ($upload_error === "") {
+            list($new_favicon, $upload_error) = upload_image('favicon', $target_dir);
+        }
+
+        if ($upload_error !== "") {
+
+            // একটা upload হয়ে আরেকটা fail করলে, সফল ফাইলটা মুছে ফেলি
+            if ($new_logo !== "") {
+                remove_file($new_logo);
+            }
+
+            $done = "<h4 class='done'>" . htmlspecialchars($upload_error) . "</h4>";
 
         } else {
 
-            $file_size = $_FILES['file']['size'];
+            if ($new_logo !== "") {
+                $logo = $new_logo;
+            }
 
-            $extension = strtolower(
-                pathinfo($_FILES['file']['name'], PATHINFO_EXTENSION)
+            if ($new_favicon !== "") {
+                $favicon = $new_favicon;
+            }
+
+            // ---------- SAVE DATA ----------
+            $stmt = mysqli_prepare(
+                $conn,
+                "UPDATE `basicdata`
+                SET `logo`=?,
+                    `favicon`=?,
+                    `name`=?,
+                    `name_bn`=?,
+                    `weburl`=?,
+                    `email`=?,
+                    `address`=?,
+                    `fbpage`=?,
+                    `title`=?,
+                    `description`=?,
+                    `keyword`=?,
+                    `phone`=?,
+                    `map_address`=?,
+                    `front_video`=?
+                WHERE `id`=?"
             );
 
-            $allowed_extensions = array(
-                'jpg',
-                'jpeg',
-                'png',
-                'gif'
-            );
-
-            // File size check
-            if ($file_size > 3 * 1024 * 1024) {
-
-                $done = "<h4 class='done'>Sorry, your file is too large</h4>";
-                $upload_valid = false;
-
-            }
-
-            // File format check
-            elseif (!in_array($extension, $allowed_extensions)) {
-
-                $done = "<h4 class='done'>Only JPG, JPEG, PNG & GIF files are allowed</h4>";
-                $upload_valid = false;
-
-            }
-
-            // Actual image check
-            elseif (getimagesize($_FILES['file']['tmp_name']) === false) {
-
-                $done = "<h4 class='done'>Invalid image file</h4>";
-                $upload_valid = false;
-
-            }
-
-            // Upload directory check
-            elseif (!is_dir($target_dir) || !is_writable($target_dir)) {
-
-                $done = "<h4 class='done'>Upload directory is not available or writable</h4>";
-                $upload_valid = false;
-
-            }
-
-            // Generate unique filename
-            if ($upload_valid) {
-
-                $new_name = uniqid(true) . '.' . $extension;
-
-                $target_file = $target_dir . $new_name;
-
-                if (!move_uploaded_file(
-                    $_FILES['file']['tmp_name'],
-                    $target_file
-                )) {
-
-                    $done = "<h4 class='done'>File upload failed</h4>";
-                    $upload_valid = false;
-
-                } else {
-
-                    $new_file_uploaded = true;
-
-                    $file = $target_file;
-                }
-            }
-        }
-    }
-
-    // ---------- SAVE DATA ----------
-    if ($upload_valid && $done === "") {
-
-        if ($id > 0) {
-
-            // ---------- UPDATE ----------
-
-            if ($new_file_uploaded) {
-
-                // UPDATE WITH NEW FILE
-                $stmt = mysqli_prepare(
-                    $conn,
-                    "UPDATE `gallery`
-                    SET `title`=?,
-                        `album`=?,
-                        `category`=?,
-                        `alt`=?,
-                        `file`=?
-                    WHERE `id`=?"
-                );
+            if ($stmt) {
 
                 mysqli_stmt_bind_param(
                     $stmt,
-                    "sssssi",
+                    "ssssssssssssssi",
+                    $logo,
+                    $favicon,
+                    $name,
+                    $name_bn,
+                    $weburl,
+                    $email,
+                    $address,
+                    $fbpage,
                     $title,
-                    $album,
-                    $category,
-                    $alt,
-                    $file,
+                    $description,
+                    $keyword,
+                    $phone,
+                    $map_address,
+                    $front_video,
                     $id
                 );
+            }
+
+            if ($stmt && mysqli_stmt_execute($stmt)) {
+
+                mysqli_stmt_close($stmt);
+
+                // নতুন ফাইল দিয়ে Update হলে পুরোনো ফাইল মুছে ফেলবে
+                if ($new_logo !== "" && $old_logo !== "") {
+                    remove_file($old_logo);
+                }
+
+                if ($new_favicon !== "" && $old_favicon !== "") {
+                    remove_file($old_favicon);
+                }
+
+                go_to("basicdata.php?msg=updated");
 
             } else {
 
-                // UPDATE WITHOUT CHANGING OLD FILE
-                $stmt = mysqli_prepare(
-                    $conn,
-                    "UPDATE `gallery`
-                    SET `title`=?,
-                        `album`=?,
-                        `category`=?,
-                        `alt`=?
-                    WHERE `id`=?"
-                );
+                $err = $stmt ? mysqli_stmt_error($stmt) : mysqli_error($conn);
 
-                mysqli_stmt_bind_param(
-                    $stmt,
-                    "ssssi",
-                    $title,
-                    $album,
-                    $category,
-                    $alt,
-                    $id
-                );
-            }
+                $done = "<h4 class='done'>Error : " . htmlspecialchars($err) . "</h4>";
 
-            $okmsg = "updated";
+                if ($stmt) {
+                    mysqli_stmt_close($stmt);
+                }
 
-        } else {
+                // Database error হলে নতুন Upload করা File সরিয়ে ফেলবে
+                if ($new_logo !== "") {
+                    remove_file($new_logo);
+                    $logo = $old_logo;
+                }
 
-            // ---------- CREATE ----------
-            $stmt = mysqli_prepare(
-                $conn,
-                "INSERT INTO `gallery`
-                (`title`, `album`, `category`, `alt`, `file`)
-                VALUES (?, ?, ?, ?, ?)"
-            );
-
-            mysqli_stmt_bind_param(
-                $stmt,
-                "sssss",
-                $title,
-                $album,
-                $category,
-                $alt,
-                $file
-            );
-
-            $okmsg = "created";
-        }
-
-        // ---------- EXECUTE QUERY ----------
-        if ($stmt && mysqli_stmt_execute($stmt)) {
-
-            mysqli_stmt_close($stmt);
-
-            // নতুন ফাইল দিয়ে Update হলে পুরোনো ফাইল মুছে ফেলবে
-            if ($new_file_uploaded && $old_file !== "") {
-
-                remove_file($old_file);
-            }
-
-            go_to("gallery.php?msg=" . $okmsg);
-
-        } else {
-
-            $done = "<h4 class='done'>Error : " .
-                htmlspecialchars(mysqli_stmt_error($stmt)) . "</h4>";
-
-            mysqli_stmt_close($stmt);
-
-            // Database error হলে নতুন Upload করা File সরিয়ে ফেলবে
-            if ($new_file_uploaded && file_exists($target_file)) {
-
-                unlink($target_file);
-
-                $file = $old_file;
+                if ($new_favicon !== "") {
+                    remove_file($new_favicon);
+                    $favicon = $old_favicon;
+                }
             }
         }
+
+    } else {
+
+        $done = "<h4 class='done'>Data not found</h4>";
     }
 
     // ---------- RESTORE FORM DATA ----------
-    if ($done !== "") {
+    if ($done !== "" && $id > 0 && $old_res && mysqli_num_rows($old_res) > 0) {
+
+        $edit_mode = true;
 
         $edit = array(
-            "id" => $id ? $id : "",
+            "id" => $id,
+            "logo" => $logo,
+            "favicon" => $favicon,
+            "name" => $name,
+            "name_bn" => $name_bn,
+            "weburl" => $weburl,
+            "email" => $email,
+            "address" => $address,
+            "fbpage" => $fbpage,
             "title" => $title,
-            "album" => $album,
-            "category" => $category,
-            "alt" => $alt,
-            "file" => $file
+            "description" => $description,
+            "keyword" => $keyword,
+            "phone" => $phone,
+            "map_address" => $map_address,
+            "front_video" => $front_video
         );
     }
 }
 
-// ---------- EDIT PAGE DATA VIEW ----------
-if (isset($_GET['edit'])) {
+// ---------- EDIT PAGE DATA ----------
+if (isset($_GET['edit']) && !isset($_POST['submit'])) {
 
     $eid = (int)$_GET['edit'];
 
     $eres = mysqli_query(
         $conn,
-        "SELECT `id`, `title`, `album`,
-                `category`, `alt`, `file`
-         FROM `gallery`
+        "SELECT `id`, `logo`, `favicon`, `name`, `name_bn`, `weburl`,
+                `email`, `address`, `fbpage`, `title`, `description`,
+                `keyword`, `phone`, `map_address`, `front_video`
+         FROM `basicdata`
          WHERE `id` = $eid"
     );
 
     if ($eres && mysqli_num_rows($eres) > 0) {
 
         $edit = mysqli_fetch_assoc($eres);
-    }
 
-    $view_mode = false;
+        $edit_mode = true;
+    }
 }
+
+$view_mode = !$edit_mode;
 
 // ---------- READ ----------
 $listres = false;
 
 if ($view_mode) {
 
-    $sql = "SELECT `id`, `title`, `album`,
-                   `category`, `alt`, `file`
-            FROM `gallery`
+    $sql = "SELECT `id`, `logo`, `favicon`, `name`, `name_bn`, `weburl`,
+                   `email`, `address`, `fbpage`, `title`, `description`,
+                   `keyword`, `phone`, `map_address`, `front_video`
+            FROM `basicdata`
             ORDER BY `id` DESC";
 
     $listres = mysqli_query($conn, $sql);
@@ -412,12 +348,14 @@ if ($view_mode) {
         flex-wrap: wrap;
     }
 
-    .action-group form {
-        margin: 0;
+    .table-scroll {
+        width: 100%;
+        overflow-x: auto;
     }
 
     .notice-table {
         width: 100%;
+        min-width: 1500px;
         border-collapse: collapse;
         text-align: center;
         table-layout: fixed;
@@ -430,12 +368,14 @@ if ($view_mode) {
         vertical-align: middle;
     }
 
-    .notice-table th:last-child {
-        width: 150px;
+    .notice-table th:first-child,
+    .notice-table td:first-child {
+        width: 45px;
     }
 
+    .notice-table th:last-child,
     .notice-table td:last-child {
-        width: 150px;
+        width: 100px;
     }
 
     .notice-list {
@@ -463,8 +403,13 @@ if ($view_mode) {
     .thumbnail-img {
         width: 70px;
         height: 60px;
-        object-fit: cover;
+        object-fit: contain;
         border-radius: 4px;
+    }
+
+    .frm textarea {
+        width: 100%;
+        min-height: 80px;
     }
 
     @media (max-width: 600px) {
@@ -473,11 +418,6 @@ if ($view_mode) {
         .notice-table td {
             padding: 5px;
             font-size: 12px;
-        }
-
-        .notice-table th:last-child,
-        .notice-table td:last-child {
-            width: 125px;
         }
 
         .action-btn {
@@ -491,89 +431,131 @@ if ($view_mode) {
 <section class="sec">
 
     <h2 style="width:348px; margin-left:36%;">
-        <?php echo $view_mode ? 'Gallery List' : 'Gallery'; ?>
+        <?php echo $view_mode ? 'Basic Data' : 'Edit Basic Data'; ?>
     </h2>
 
     <?php echo $done; ?>
 
     <?php if (!$view_mode) { ?>
 
-        <!-- CREATE / UPDATE FORM -->
+        <!-- UPDATE FORM -->
 
         <div class="row">
 
             <div class="PI">
 
-                <form action="gallery.php"
+                <form action="basicdata.php"
                     method="POST"
                     enctype="multipart/form-data">
 
                     <input type="hidden" name="id"
-                        value="<?php echo htmlspecialchars($edit['id']); ?>">
+                        value="<?php echo (int)$edit['id']; ?>">
 
                     <div class="frm">
+
+                        <label>Logo :</label>
+
+                        <input type="file" name="logo"
+                            accept=".jpg,.jpeg,.png,.gif,.webp"><br>
+
+                        <?php if (!empty($edit['logo'])) { ?>
+
+                            <p>
+                                Current Logo:
+                                <a href="<?php echo htmlspecialchars($edit['logo']); ?>"
+                                    target="_blank">View Image</a>
+                            </p>
+
+                            <img src="<?php echo htmlspecialchars($edit['logo']); ?>"
+                                alt="logo"
+                                style="width:100px; height:80px; object-fit:contain;"><br>
+
+                        <?php } ?>
+
+                        <label>Favicon :</label>
+
+                        <input type="file" name="favicon"
+                            accept=".jpg,.jpeg,.png,.gif,.webp,.ico"><br>
+
+                        <?php if (!empty($edit['favicon'])) { ?>
+
+                            <p>
+                                Current Favicon:
+                                <a href="<?php echo htmlspecialchars($edit['favicon']); ?>"
+                                    target="_blank">View Image</a>
+                            </p>
+
+                            <img src="<?php echo htmlspecialchars($edit['favicon']); ?>"
+                                alt="favicon"
+                                style="width:50px; height:50px; object-fit:contain;"><br>
+
+                        <?php } ?>
+
+                        <label>Name :</label>
+
+                        <input type="text" name="name"
+                            value="<?php echo htmlspecialchars($edit['name']); ?>"><br>
+
+                        <label>Name (Bangla) :</label>
+
+                        <input type="text" name="name_bn"
+                            value="<?php echo htmlspecialchars($edit['name_bn']); ?>"><br>
+
+                        <label>Web URL :</label>
+
+                        <input type="text" name="weburl"
+                            value="<?php echo htmlspecialchars($edit['weburl']); ?>"><br>
+
+                        <label>Email :</label>
+
+                        <input type="text" name="email"
+                            value="<?php echo htmlspecialchars($edit['email']); ?>"><br>
+
+                        <label>Address :</label>
+
+                        <input type="text" name="address"
+                            value="<?php echo htmlspecialchars($edit['address']); ?>"><br>
+
+                        <label>Facebook Page :</label>
+
+                        <input type="text" name="fbpage"
+                            value="<?php echo htmlspecialchars($edit['fbpage']); ?>"><br>
 
                         <label>Title :</label>
 
                         <input type="text" name="title"
                             value="<?php echo htmlspecialchars($edit['title']); ?>"><br>
 
-                        <label>Album :</label>
+                        <label>Description :</label>
 
-                        <input type="text" name="album"
-                            value="<?php echo htmlspecialchars($edit['album']); ?>"><br>
+                        <textarea name="description"><?php echo htmlspecialchars($edit['description']); ?></textarea><br>
 
-                        <label>Category :</label>
+                        <label>Keyword :</label>
 
-                        <input type="text" name="category"
-                            value="<?php echo htmlspecialchars($edit['category']); ?>"><br>
+                        <input type="text" name="keyword"
+                            value="<?php echo htmlspecialchars($edit['keyword']); ?>"><br>
 
-                        <label>Alt :</label>
+                        <label>Phone :</label>
 
-                        <input type="text" name="alt"
-                            value="<?php echo htmlspecialchars($edit['alt']); ?>"><br>
+                        <input type="text" name="phone"
+                            value="<?php echo htmlspecialchars($edit['phone']); ?>"><br>
 
-                        <label>File :</label>
+                        <label>Map Address :</label>
 
-                        <input type="file"
-                            name="file"
-                            accept=".jpg,.jpeg,.png,.gif"
-                            <?php echo empty($edit['id']) ? 'required' : ''; ?>><br>
+                        <input type="text" name="map_address"
+                            value="<?php echo htmlspecialchars($edit['map_address']); ?>"><br>
 
-                        <?php if (!empty($edit['file'])) { ?>
+                        <label>Front Video :</label>
 
-                            <p>
-                                Current Image:
-
-                                <a href="<?php echo htmlspecialchars($edit['file']); ?>"
-                                    target="_blank">
-                                    View Image
-                                </a>
-                            </p>
-
-                            <img src="<?php echo htmlspecialchars($edit['file']); ?>"
-                                alt="<?php echo htmlspecialchars($edit['alt']); ?>"
-                                style="width:100px; height:80px; object-fit:cover;">
-
-                        <?php } ?>
+                        <input type="text" name="front_video"
+                            value="<?php echo htmlspecialchars($edit['front_video']); ?>"><br>
 
                     </div>
 
-                    <input type="submit" name="submit"
-                        value="<?php echo $edit['id'] ? 'Update' : 'Submit'; ?>">
+                    <input type="submit" name="submit" value="Update">
 
-                    <?php if ($edit['id']) { ?>
-
-                        <a href="gallery.php" class="action-btn">
-                            Cancel
-                        </a>
-
-                    <?php } ?>
-
-                    <a href="gallery.php?view=1"
-                        target="_blank"
-                        class="action-btn">
-                        View
+                    <a href="basicdata.php" class="action-btn">
+                        Cancel
                     </a>
 
                 </form>
@@ -584,9 +566,11 @@ if ($view_mode) {
 
     <?php } else { ?>
 
-        <!-- GALLERY LIST -->
+        <!-- BASIC DATA LIST -->
 
         <div class="row notice-list">
+
+            <div class="table-scroll">
 
             <table border="1" cellpadding="6" cellspacing="0"
                 class="notice-table">
@@ -594,21 +578,22 @@ if ($view_mode) {
                 <thead>
 
                     <tr>
-
                         <th>#</th>
-
+                        <th>Logo</th>
+                        <th>Favicon</th>
+                        <th>Name</th>
+                        <th>Name (BN)</th>
+                        <th>Web URL</th>
+                        <th>Email</th>
+                        <th>Address</th>
+                        <th>FB Page</th>
                         <th>Title</th>
-
-                        <th>Album</th>
-
-                        <th>Category</th>
-
-                        <th>Alt</th>
-
-                        <th>File</th>
-
+                        <th>Description</th>
+                        <th>Keyword</th>
+                        <th>Phone</th>
+                        <th>Map Address</th>
+                        <th>Front Video</th>
                         <th>Action</th>
-
                     </tr>
 
                 </thead>
@@ -625,82 +610,58 @@ if ($view_mode) {
 
                             $sl++;
 
+                            $text_cols = array(
+                                'name', 'name_bn', 'weburl', 'email', 'address',
+                                'fbpage', 'title', 'description', 'keyword',
+                                'phone', 'map_address', 'front_video'
+                            );
+
                     ?>
 
                             <tr>
 
-                                <td>
-                                    <?php echo $sl; ?>
-                                </td>
+                                <td><?php echo $sl; ?></td>
 
                                 <td>
-                                    <div class="text-clamp"
-                                        title="<?php echo htmlspecialchars($r['title']); ?>">
-                                        <?php echo htmlspecialchars($r['title']); ?>
-                                    </div>
-                                </td>
-
-                                <td>
-                                    <?php echo htmlspecialchars($r['album']); ?>
-                                </td>
-
-                                <td>
-                                    <?php echo htmlspecialchars($r['category']); ?>
-                                </td>
-
-                                <td>
-                                    <div class="text-clamp"
-                                        title="<?php echo htmlspecialchars($r['alt']); ?>">
-                                        <?php echo htmlspecialchars($r['alt']); ?>
-                                    </div>
-                                </td>
-
-                                <td>
-
-                                    <?php if (!empty($r['file'])) { ?>
-
-                                        <a href="<?php echo htmlspecialchars($r['file']); ?>"
-                                            target="_blank">
-
-                                            <img src="<?php echo htmlspecialchars($r['file']); ?>"
-                                                alt="<?php echo htmlspecialchars($r['alt']); ?>"
-                                                class="thumbnail-img">
-
+                                    <?php if (!empty($r['logo'])) { ?>
+                                        <a href="<?php echo htmlspecialchars($r['logo']); ?>" target="_blank">
+                                            <img src="<?php echo htmlspecialchars($r['logo']); ?>"
+                                                alt="logo" class="thumbnail-img">
                                         </a>
-
                                     <?php } else { ?>
-
                                         No Image
-
                                     <?php } ?>
-
                                 </td>
 
                                 <td>
+                                    <?php if (!empty($r['favicon'])) { ?>
+                                        <a href="<?php echo htmlspecialchars($r['favicon']); ?>" target="_blank">
+                                            <img src="<?php echo htmlspecialchars($r['favicon']); ?>"
+                                                alt="favicon" class="thumbnail-img">
+                                        </a>
+                                    <?php } else { ?>
+                                        No Image
+                                    <?php } ?>
+                                </td>
 
+                                <?php foreach ($text_cols as $col) { ?>
+
+                                    <td>
+                                        <div class="text-clamp"
+                                            title="<?php echo htmlspecialchars((string)$r[$col]); ?>">
+                                            <?php echo htmlspecialchars((string)$r[$col]); ?>
+                                        </div>
+                                    </td>
+
+                                <?php } ?>
+
+                                <td>
                                     <div class="action-group">
-
-                                        <a href="gallery.php?edit=<?php echo (int)$r['id']; ?>"
+                                        <a href="basicdata.php?edit=<?php echo (int)$r['id']; ?>"
                                             class="action-btn">
                                             Edit
                                         </a>
-
-                                        <form action="gallery.php?view=1"
-                                            method="POST"
-                                            onsubmit="return confirm('সত্যিই ডিলিট করতে চান?');">
-
-                                            <input type="hidden" name="id"
-                                                value="<?php echo (int)$r['id']; ?>">
-
-                                            <input type="submit" name="delete"
-                                                value="Delete"
-                                                class="action-btn"
-                                                style="background:#dc3545; color:#fff; width:70px">
-
-                                        </form>
-
                                     </div>
-
                                 </td>
 
                             </tr>
@@ -714,11 +675,9 @@ if ($view_mode) {
                         ?>
 
                         <tr>
-
-                            <td colspan="7">
-                                কোনো Photo নেই
+                            <td colspan="16">
+                                কোনো Data নেই
                             </td>
-
                         </tr>
 
                     <?php } ?>
@@ -726,6 +685,8 @@ if ($view_mode) {
                 </tbody>
 
             </table>
+
+            </div>
 
         </div>
 
