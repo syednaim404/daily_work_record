@@ -17,23 +17,33 @@ function go_to($url)
     exit;
 }
 
+// ---------- DELETE OLD FILE FROM DISK (শুধু uploads/ ফোল্ডারের ভেতরের ফাইল) ----------
+function remove_file($path)
+{
+    if ($path !== "" && strpos($path, "uploads/") === 0 && strpos($path, "..") === false) {
+        if (is_file($path)) {
+            @unlink($path);
+        }
+    }
+}
+
 // ---------- DEFAULT DATA ----------
 $done = "";
 
 $edit = array(
     "id" => "",
     "title" => "",
-    "url_title" => "",
-    "extra" => "",
-    "content" => "",
-    "tumbnail" => ""
+    "album" => "",
+    "category" => "",
+    "alt" => "",
+    "file" => ""
 );
 
 // ---------- SUCCESS MESSAGE ----------
 $flash = array(
-    "created" => "New post created successfully",
-    "updated" => "Post updated successfully",
-    "deleted" => "Post deleted successfully"
+    "created" => "New photo added successfully",
+    "updated" => "Photo updated successfully",
+    "deleted" => "Photo deleted successfully"
 );
 
 if (isset($_GET['msg']) && isset($flash[$_GET['msg']])) {
@@ -48,9 +58,24 @@ if (isset($_POST['delete'])) {
 
     $id = (int)$_POST['id'];
 
+    // পুরোনো ফাইলের path আগে নিয়ে রাখি
+    $del_file = "";
+
+    $del_res = mysqli_query(
+        $conn,
+        "SELECT `file` FROM `gallery` WHERE `id` = $id"
+    );
+
+    if ($del_res && mysqli_num_rows($del_res) > 0) {
+
+        $del_data = mysqli_fetch_assoc($del_res);
+
+        $del_file = $del_data['file'];
+    }
+
     $stmt = mysqli_prepare(
         $conn,
-        "DELETE FROM `ckpost` WHERE `id` = ?"
+        "DELETE FROM `gallery` WHERE `id` = ?"
     );
 
     mysqli_stmt_bind_param($stmt, "i", $id);
@@ -59,7 +84,9 @@ if (isset($_POST['delete'])) {
 
         mysqli_stmt_close($stmt);
 
-        go_to("ckpost.php?view=1&msg=deleted");
+        remove_file($del_file);
+
+        go_to("gallery.php?view=1&msg=deleted");
 
     } else {
 
@@ -73,252 +100,237 @@ if (isset($_POST['delete'])) {
 // ---------- CREATE / UPDATE ----------
 if (isset($_POST['submit'])) {
 
-    $id        = (int)$_POST['id'];
-    $title     = trim($_POST['title']);
-    $url_title = trim($_POST['url_title']);
-    $extra     = trim($_POST['extra']);
-    $content   = trim($_POST['content']);
+    $id       = (int)$_POST['id'];
+    $title    = trim($_POST['title']);
+    $album    = trim($_POST['album']);
+    $category = trim($_POST['category']);
+    $alt      = trim($_POST['alt']);
 
     $target_dir = "uploads/";
-    $tumbnail = "";
+    $file = "";
+    $old_file = "";
     $new_file_uploaded = false;
 
-    // ---------- GET OLD IMAGE ----------
+    // ---------- GET OLD FILE ----------
     if ($id > 0) {
-
-        $old_id = (int)$id;
 
         $old_res = mysqli_query(
             $conn,
-            "SELECT `tumbnail` FROM `ckpost` WHERE `id` = $old_id"
+            "SELECT `file` FROM `gallery` WHERE `id` = $id"
         );
 
         if ($old_res && mysqli_num_rows($old_res) > 0) {
 
             $old_data = mysqli_fetch_assoc($old_res);
 
-            $tumbnail = $old_data['tumbnail'];
+            $file = $old_data['file'];
+
+            $old_file = $old_data['file'];
         }
     }
 
-    // ---------- VALIDATE INPUT ----------
-    if ($url_title === "" || $extra === "") {
+    // ---------- CHECK FILE ----------
+    $file_selected = (
+        isset($_FILES['file']) &&
+        $_FILES['file']['error'] !== UPLOAD_ERR_NO_FILE
+    );
 
-        $done = "<h4 class='done'>URL Title ও Extra অবশ্যই দিতে হবে</h4>";
+    $upload_valid = true;
 
-    } else {
+    // CREATE হলে File বাধ্যতামূলক (শুধু এটাই required)
+    if ($id <= 0 && !$file_selected) {
 
-        // ---------- CHECK FILE ----------
-        $file_selected = (
-            isset($_FILES['tumbnail']) &&
-            $_FILES['tumbnail']['error'] !== UPLOAD_ERR_NO_FILE
-        );
+        $done = "<h4 class='done'>Please select an image</h4>";
+        $upload_valid = false;
+    }
 
-        $upload_valid = true;
+    // ---------- FILE VALIDATION ----------
+    if ($file_selected && $upload_valid) {
 
-        // CREATE হলে Image বাধ্যতামূলক
-        if ($id <= 0 && !$file_selected) {
+        if ($_FILES['file']['error'] !== UPLOAD_ERR_OK) {
 
-            $done = "<h4 class='done'>Please select an image</h4>";
+            $done = "<h4 class='done'>File upload error</h4>";
             $upload_valid = false;
-        }
 
-        // ---------- FILE VALIDATION ----------
-        if ($file_selected && $upload_valid) {
+        } else {
 
-            if ($_FILES['tumbnail']['error'] !== UPLOAD_ERR_OK) {
+            $file_size = $_FILES['file']['size'];
 
-                $done = "<h4 class='done'>File upload error</h4>";
+            $extension = strtolower(
+                pathinfo($_FILES['file']['name'], PATHINFO_EXTENSION)
+            );
+
+            $allowed_extensions = array(
+                'jpg',
+                'jpeg',
+                'png',
+                'gif'
+            );
+
+            // File size check
+            if ($file_size > 3 * 1024 * 1024) {
+
+                $done = "<h4 class='done'>Sorry, your file is too large</h4>";
                 $upload_valid = false;
 
-            } else {
-
-                $file_size = $_FILES['tumbnail']['size'];
-
-                $extension = strtolower(
-                    pathinfo($_FILES['tumbnail']['name'], PATHINFO_EXTENSION)
-                );
-
-                $allowed_extensions = array(
-                    'jpg',
-                    'jpeg',
-                    'png',
-                    'gif'
-                );
-
-                // File size check
-                if ($file_size > 3 * 1024 * 1024) {
-
-                    $done = "<h4 class='done'>Sorry, your file is too large</h4>";
-                    $upload_valid = false;
-
-                }
-
-                // File format check
-                elseif (!in_array($extension, $allowed_extensions)) {
-
-                    $done = "<h4 class='done'>Only JPG, JPEG, PNG & GIF files are allowed</h4>";
-                    $upload_valid = false;
-
-                }
-
-                // Actual image check
-                elseif (getimagesize($_FILES['tumbnail']['tmp_name']) === false) {
-
-                    $done = "<h4 class='done'>Invalid image file</h4>";
-                    $upload_valid = false;
-
-                }
-
-                // Upload directory check
-                elseif (!is_dir($target_dir) || !is_writable($target_dir)) {
-
-                    $done = "<h4 class='done'>Upload directory is not available or writable</h4>";
-                    $upload_valid = false;
-
-                }
-
-                // Generate unique filename
-                if ($upload_valid) {
-
-                    $new_name = uniqid(true) . '.' . $extension;
-
-                    $target_file = $target_dir . $new_name;
-
-                    if (!move_uploaded_file(
-                        $_FILES['tumbnail']['tmp_name'],
-                        $target_file
-                    )) {
-
-                        $done = "<h4 class='done'>File upload failed</h4>";
-                        $upload_valid = false;
-
-                    } else {
-
-                        $new_file_uploaded = true;
-
-                        $tumbnail = $target_file;
-                    }
-                }
             }
-        }
 
-        // ---------- SAVE DATA ----------
-        if ($upload_valid && $done === "") {
+            // File format check
+            elseif (!in_array($extension, $allowed_extensions)) {
 
-            if ($id > 0) {
+                $done = "<h4 class='done'>Only JPG, JPEG, PNG & GIF files are allowed</h4>";
+                $upload_valid = false;
 
-                // ---------- UPDATE ----------
+            }
 
-                if ($new_file_uploaded) {
+            // Actual image check
+            elseif (getimagesize($_FILES['file']['tmp_name']) === false) {
 
-                    // UPDATE WITH NEW IMAGE
-                    $stmt = mysqli_prepare(
-                        $conn,
-                        "UPDATE `ckpost`
-                        SET `title`=?,
-                            `url_title`=?,
-                            `extra`=?,
-                            `content`=?,
-                            `tumbnail`=?,
-                            `updatetime`=?,
-                            `upid`=?,
-                            `upip`=?
-                        WHERE `id`=?"
-                    );
+                $done = "<h4 class='done'>Invalid image file</h4>";
+                $upload_valid = false;
 
-                    mysqli_stmt_bind_param(
-                        $stmt,
-                        "ssssssssi",
-                        $title,
-                        $url_title,
-                        $extra,
-                        $content,
-                        $tumbnail,
-                        $today,
-                        $userid,
-                        $ip,
-                        $id
-                    );
+            }
+
+            // Upload directory check
+            elseif (!is_dir($target_dir) || !is_writable($target_dir)) {
+
+                $done = "<h4 class='done'>Upload directory is not available or writable</h4>";
+                $upload_valid = false;
+
+            }
+
+            // Generate unique filename
+            if ($upload_valid) {
+
+                $new_name = uniqid(true) . '.' . $extension;
+
+                $target_file = $target_dir . $new_name;
+
+                if (!move_uploaded_file(
+                    $_FILES['file']['tmp_name'],
+                    $target_file
+                )) {
+
+                    $done = "<h4 class='done'>File upload failed</h4>";
+                    $upload_valid = false;
 
                 } else {
 
-                    // UPDATE WITHOUT CHANGING OLD IMAGE
-                    $stmt = mysqli_prepare(
-                        $conn,
-                        "UPDATE `ckpost`
-                        SET `title`=?,
-                            `url_title`=?,
-                            `extra`=?,
-                            `content`=?,
-                            `updatetime`=?,
-                            `upid`=?,
-                            `upip`=?
-                        WHERE `id`=?"
-                    );
+                    $new_file_uploaded = true;
 
-                    mysqli_stmt_bind_param(
-                        $stmt,
-                        "sssssssi",
-                        $title,
-                        $url_title,
-                        $extra,
-                        $content,
-                        $today,
-                        $userid,
-                        $ip,
-                        $id
-                    );
+                    $file = $target_file;
                 }
+            }
+        }
+    }
 
-                $okmsg = "updated";
+    // ---------- SAVE DATA ----------
+    if ($upload_valid && $done === "") {
 
-            } else {
+        if ($id > 0) {
 
-                // ---------- CREATE ----------
+            // ---------- UPDATE ----------
+
+            if ($new_file_uploaded) {
+
+                // UPDATE WITH NEW FILE
                 $stmt = mysqli_prepare(
                     $conn,
-                    "INSERT INTO `ckpost`
-                    (`uid`, `datetime`, `ip`, `title`,
-                     `url_title`, `extra`, `content`, `tumbnail`)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
+                    "UPDATE `gallery`
+                    SET `title`=?,
+                        `album`=?,
+                        `category`=?,
+                        `alt`=?,
+                        `file`=?
+                    WHERE `id`=?"
                 );
 
                 mysqli_stmt_bind_param(
                     $stmt,
-                    "isssssss",
-                    $userid,
-                    $today,
-                    $ip,
+                    "sssssi",
                     $title,
-                    $url_title,
-                    $extra,
-                    $content,
-                    $tumbnail
+                    $album,
+                    $category,
+                    $alt,
+                    $file,
+                    $id
                 );
-
-                $okmsg = "created";
-            }
-
-            // ---------- EXECUTE QUERY ----------
-            if ($stmt && mysqli_stmt_execute($stmt)) {
-
-                mysqli_stmt_close($stmt);
-
-                go_to("ckpost.php?msg=" . $okmsg);
 
             } else {
 
-                $done = "<h4 class='done'>Error : " .
-                    htmlspecialchars(mysqli_stmt_error($stmt)) . "</h4>";
+                // UPDATE WITHOUT CHANGING OLD FILE
+                $stmt = mysqli_prepare(
+                    $conn,
+                    "UPDATE `gallery`
+                    SET `title`=?,
+                        `album`=?,
+                        `category`=?,
+                        `alt`=?
+                    WHERE `id`=?"
+                );
 
-                mysqli_stmt_close($stmt);
+                mysqli_stmt_bind_param(
+                    $stmt,
+                    "ssssi",
+                    $title,
+                    $album,
+                    $category,
+                    $alt,
+                    $id
+                );
+            }
 
-                // Database error হলে নতুন Upload করা Image সরিয়ে ফেলবে
-                if ($new_file_uploaded && file_exists($target_file)) {
+            $okmsg = "updated";
 
-                    unlink($target_file);
-                }
+        } else {
+
+            // ---------- CREATE ----------
+            $stmt = mysqli_prepare(
+                $conn,
+                "INSERT INTO `gallery`
+                (`title`, `album`, `category`, `alt`, `file`)
+                VALUES (?, ?, ?, ?, ?)"
+            );
+
+            mysqli_stmt_bind_param(
+                $stmt,
+                "sssss",
+                $title,
+                $album,
+                $category,
+                $alt,
+                $file
+            );
+
+            $okmsg = "created";
+        }
+
+        // ---------- EXECUTE QUERY ----------
+        if ($stmt && mysqli_stmt_execute($stmt)) {
+
+            mysqli_stmt_close($stmt);
+
+            // নতুন ফাইল দিয়ে Update হলে পুরোনো ফাইল মুছে ফেলবে
+            if ($new_file_uploaded && $old_file !== "") {
+
+                remove_file($old_file);
+            }
+
+            go_to("gallery.php?msg=" . $okmsg);
+
+        } else {
+
+            $done = "<h4 class='done'>Error : " .
+                htmlspecialchars(mysqli_stmt_error($stmt)) . "</h4>";
+
+            mysqli_stmt_close($stmt);
+
+            // Database error হলে নতুন Upload করা File সরিয়ে ফেলবে
+            if ($new_file_uploaded && file_exists($target_file)) {
+
+                unlink($target_file);
+
+                $file = $old_file;
             }
         }
     }
@@ -329,10 +341,10 @@ if (isset($_POST['submit'])) {
         $edit = array(
             "id" => $id ? $id : "",
             "title" => $title,
-            "url_title" => $url_title,
-            "extra" => $extra,
-            "content" => $content,
-            "tumbnail" => $tumbnail
+            "album" => $album,
+            "category" => $category,
+            "alt" => $alt,
+            "file" => $file
         );
     }
 }
@@ -342,12 +354,11 @@ if (isset($_GET['edit'])) {
 
     $eid = (int)$_GET['edit'];
 
-    // mysqli_stmt_get_result() (mysqlnd লাগে) বাদ দিয়ে সাধারণ query ব্যবহার করা হয়েছে
     $eres = mysqli_query(
         $conn,
-        "SELECT `id`, `title`, `url_title`,
-                `extra`, `content`, `tumbnail`
-         FROM `ckpost`
+        "SELECT `id`, `title`, `album`,
+                `category`, `alt`, `file`
+         FROM `gallery`
          WHERE `id` = $eid"
     );
 
@@ -364,9 +375,9 @@ $listres = false;
 
 if ($view_mode) {
 
-    $sql = "SELECT `id`, `title`, `url_title`,
-                   `extra`, `content`, `tumbnail`
-            FROM `ckpost`
+    $sql = "SELECT `id`, `title`, `album`,
+                   `category`, `alt`, `file`
+            FROM `gallery`
             ORDER BY `id` DESC";
 
     $listres = mysqli_query($conn, $sql);
@@ -437,7 +448,7 @@ if ($view_mode) {
         margin: 0 auto;
     }
 
-    .content-clamp {
+    .text-clamp {
         display: -webkit-box;
         -webkit-line-clamp: 2;
         line-clamp: 2;
@@ -446,7 +457,6 @@ if ($view_mode) {
         text-overflow: ellipsis;
         line-height: 1.5;
         max-height: 3em;
-        text-align: left;
         white-space: normal;
     }
 
@@ -481,7 +491,7 @@ if ($view_mode) {
 <section class="sec">
 
     <h2 style="width:348px; margin-left:36%;">
-        <?php echo $view_mode ? 'Post List' : 'Posts'; ?>
+        <?php echo $view_mode ? 'Gallery List' : 'Gallery'; ?>
     </h2>
 
     <?php echo $done; ?>
@@ -494,7 +504,7 @@ if ($view_mode) {
 
             <div class="PI">
 
-                <form action="ckpost.php"
+                <form action="gallery.php"
                     method="POST"
                     enctype="multipart/form-data">
 
@@ -508,44 +518,41 @@ if ($view_mode) {
                         <input type="text" name="title"
                             value="<?php echo htmlspecialchars($edit['title']); ?>"><br>
 
-                        <label>URL Title :</label>
+                        <label>Album :</label>
 
-                        <input type="text" name="url_title"
-                            value="<?php echo htmlspecialchars($edit['url_title']); ?>"
-                            required><br>
+                        <input type="text" name="album"
+                            value="<?php echo htmlspecialchars($edit['album']); ?>"><br>
 
-                        <label>Name :</label>
+                        <label>Category :</label>
 
-                        <input type="text" name="extra"
-                            value="<?php echo htmlspecialchars($edit['extra']); ?>"
-                            required><br>
+                        <input type="text" name="category"
+                            value="<?php echo htmlspecialchars($edit['category']); ?>"><br>
 
-                        <label>Content :</label>
+                        <label>Alt :</label>
 
-                        <textarea name="content" rows="5"><?php
-                            echo htmlspecialchars($edit['content']);
-                        ?></textarea><br>
+                        <input type="text" name="alt"
+                            value="<?php echo htmlspecialchars($edit['alt']); ?>"><br>
 
-                        <label>Thumbnail :</label>
+                        <label>File :</label>
 
                         <input type="file"
-                            name="tumbnail"
+                            name="file"
                             accept=".jpg,.jpeg,.png,.gif"
                             <?php echo empty($edit['id']) ? 'required' : ''; ?>><br>
 
-                        <?php if (!empty($edit['tumbnail'])) { ?>
+                        <?php if (!empty($edit['file'])) { ?>
 
                             <p>
                                 Current Image:
 
-                                <a href="<?php echo htmlspecialchars($edit['tumbnail']); ?>"
+                                <a href="<?php echo htmlspecialchars($edit['file']); ?>"
                                     target="_blank">
                                     View Image
                                 </a>
                             </p>
 
-                            <img src="<?php echo htmlspecialchars($edit['tumbnail']); ?>"
-                                alt="Current Thumbnail"
+                            <img src="<?php echo htmlspecialchars($edit['file']); ?>"
+                                alt="<?php echo htmlspecialchars($edit['alt']); ?>"
                                 style="width:100px; height:80px; object-fit:cover;">
 
                         <?php } ?>
@@ -557,13 +564,13 @@ if ($view_mode) {
 
                     <?php if ($edit['id']) { ?>
 
-                        <a href="ckpost.php" class="action-btn">
+                        <a href="gallery.php" class="action-btn">
                             Cancel
                         </a>
 
                     <?php } ?>
 
-                    <a href="ckpost.php?view=1"
+                    <a href="gallery.php?view=1"
                         target="_blank"
                         class="action-btn">
                         View
@@ -577,7 +584,7 @@ if ($view_mode) {
 
     <?php } else { ?>
 
-        <!-- POST LIST -->
+        <!-- GALLERY LIST -->
 
         <div class="row notice-list">
 
@@ -592,13 +599,13 @@ if ($view_mode) {
 
                         <th>Title</th>
 
-                        <th>URL Title</th>
+                        <th>Album</th>
 
-                        <th>Name</th>
+                        <th>Category</th>
 
-                        <th>Content</th>
+                        <th>Alt</th>
 
-                        <th>Thumbnail</th>
+                        <th>File</th>
 
                         <th>Action</th>
 
@@ -627,33 +634,36 @@ if ($view_mode) {
                                 </td>
 
                                 <td>
-                                    <?php echo htmlspecialchars($r['title']); ?>
+                                    <div class="text-clamp"
+                                        title="<?php echo htmlspecialchars($r['title']); ?>">
+                                        <?php echo htmlspecialchars($r['title']); ?>
+                                    </div>
                                 </td>
 
                                 <td>
-                                    <?php echo htmlspecialchars($r['url_title']); ?>
+                                    <?php echo htmlspecialchars($r['album']); ?>
                                 </td>
 
                                 <td>
-                                    <?php echo htmlspecialchars($r['extra']); ?>
+                                    <?php echo htmlspecialchars($r['category']); ?>
                                 </td>
 
                                 <td>
-                                    <div class="content-clamp"
-                                        title="<?php echo htmlspecialchars($r['content']); ?>">
-                                        <?php echo htmlspecialchars($r['content']); ?>
+                                    <div class="text-clamp"
+                                        title="<?php echo htmlspecialchars($r['alt']); ?>">
+                                        <?php echo htmlspecialchars($r['alt']); ?>
                                     </div>
                                 </td>
 
                                 <td>
 
-                                    <?php if (!empty($r['tumbnail'])) { ?>
+                                    <?php if (!empty($r['file'])) { ?>
 
-                                        <a href="<?php echo htmlspecialchars($r['tumbnail']); ?>"
+                                        <a href="<?php echo htmlspecialchars($r['file']); ?>"
                                             target="_blank">
 
-                                            <img src="<?php echo htmlspecialchars($r['tumbnail']); ?>"
-                                                alt="Thumbnail"
+                                            <img src="<?php echo htmlspecialchars($r['file']); ?>"
+                                                alt="<?php echo htmlspecialchars($r['alt']); ?>"
                                                 class="thumbnail-img">
 
                                         </a>
@@ -670,12 +680,12 @@ if ($view_mode) {
 
                                     <div class="action-group">
 
-                                        <a href="ckpost.php?edit=<?php echo (int)$r['id']; ?>"
+                                        <a href="gallery.php?edit=<?php echo (int)$r['id']; ?>"
                                             class="action-btn">
                                             Edit
                                         </a>
 
-                                        <form action="ckpost.php?view=1"
+                                        <form action="gallery.php?view=1"
                                             method="POST"
                                             onsubmit="return confirm('সত্যিই ডিলিট করতে চান?');">
 
@@ -706,7 +716,7 @@ if ($view_mode) {
                         <tr>
 
                             <td colspan="7">
-                                কোনো Post নেই
+                                কোনো Photo নেই
                             </td>
 
                         </tr>
