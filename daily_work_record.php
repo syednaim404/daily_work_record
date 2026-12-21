@@ -314,7 +314,7 @@ if (isset($_POST['submit'])) {
 
                 mysqli_stmt_close($stmt);
 
-                // Database error হলে নতুন Upload করা Image সরিয়ে ফেলবে
+                // Database error হলে নতুন Upload করা Image সরিয়ে ফেলবে
                 if ($new_file_uploaded && file_exists($target_file)) {
 
                     unlink($target_file);
@@ -342,26 +342,19 @@ if (isset($_GET['edit'])) {
 
     $eid = (int)$_GET['edit'];
 
-    $stmt = mysqli_prepare(
+    // mysqli_stmt_get_result() (mysqlnd লাগে) বাদ দিয়ে সাধারণ query ব্যবহার করা হয়েছে
+    $eres = mysqli_query(
         $conn,
         "SELECT `id`, `title`, `url_title`,
                 `extra`, `content`, `tumbnail`
-        FROM `ckpost`
-        WHERE `id` = ?"
+         FROM `ckpost`
+         WHERE `id` = $eid"
     );
-
-    mysqli_stmt_bind_param($stmt, "i", $eid);
-
-    mysqli_stmt_execute($stmt);
-
-    $eres = mysqli_stmt_get_result($stmt);
 
     if ($eres && mysqli_num_rows($eres) > 0) {
 
         $edit = mysqli_fetch_assoc($eres);
     }
-
-    mysqli_stmt_close($stmt);
 
     $view_mode = false;
 }
