@@ -437,6 +437,19 @@ if ($view_mode) {
         margin: 0 auto;
     }
 
+    .content-clamp {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        line-height: 1.5;
+        max-height: 3em;
+        text-align: left;
+        white-space: normal;
+    }
+
     .thumbnail-img {
         width: 70px;
         height: 60px;
@@ -626,7 +639,10 @@ if ($view_mode) {
                                 </td>
 
                                 <td>
-                                    <?php echo htmlspecialchars($r['content']); ?>
+                                    <div class="content-clamp"
+                                        title="<?php echo htmlspecialchars($r['content']); ?>">
+                                        <?php echo htmlspecialchars($r['content']); ?>
+                                    </div>
                                 </td>
 
                                 <td>
