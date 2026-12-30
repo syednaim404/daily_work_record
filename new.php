@@ -1,486 +1,731 @@
+
 <?php
-// Output buffering
-ob_start();
-include 'header.php';
+// include('header.php');
 
-// header.php থেকে আসছে: $conn, $today, $userid, $ip
-
-// ---------- REDIRECT FUNCTION ----------
-function go_to($url)
-{
-    if (!headers_sent()) {
-        header("Location: " . $url);
-        exit;
-    }
-
-    echo "<script>window.location.href=" . json_encode($url) . ";</script>";
+if (!isset($uid)) {
+    header('location: error_500.php');
     exit;
 }
 
-// ---------- DEFAULT DATA ----------
-$done = "";
+$type     = $_GET['type'] ?? '';
+$class    = $_GET['class'] ?? '';
+$divition = $_GET['divition'] ?? '';
+$year     = $_GET['year'] ?? '';
+$section  = $_GET['section'] ?? '';
 
-$edit = array(
-    "nid" => "",
-    "type" => "",
-    "date" => "",
-    "name" => ""
-);
+$type = trim($type);
+$class = trim($class);
+$divition = trim($divition);
+$year = trim($year);
+$section = trim($section);
 
-// ---------- SUCCESS MESSAGE ----------
-$flash = array(
-    "created" => "New notice created successfully",
-    "updated" => "Notice updated successfully",
-    "deleted" => "Notice deleted successfully"
-);
+// $date, $conn, $uid, $ip and insert_data()
+// are expected from your existing application.
 
-if (isset($_GET['msg']) && isset($flash[$_GET['msg']])) {
-    $done = "<h4 class='done'>" . $flash[$_GET['msg']] . "</h4>";
-}
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-// ---------- VIEW MODE ----------
-$view_mode = isset($_GET['view']) && $_GET['view'] == '1';
+    $present = $_POST['present'] ?? [];
 
-// ---------- DELETE ----------
-if (isset($_POST['delete'])) {
+    if ($type == 'Student' && isset($_POST['stdsub'])) {
 
-    $id = (int)$_POST['id'];
+        $studentid = $_POST['studentid'] ?? [];
+        $classroll = $_POST['classroll'] ?? [];
+        $names = $_POST['name'] ?? [];
 
-    $stmt = mysqli_prepare(
-        $conn,
-        "DELETE FROM `notices` WHERE `nid` = ?"
-    );
+        $count = count($studentid);
+        $p = 0;
 
-    mysqli_stmt_bind_param($stmt, "i", $id);
+        $check = mysqli_query($conn, "
+            SELECT * FROM attendance_detail
+            WHERE datetime='$date'
+            AND class='$class'
+            AND section='$section'
+            AND year='$year'
+        ");
 
-    if (mysqli_stmt_execute($stmt)) {
+        if (mysqli_num_rows($check) == 0) {
 
-        mysqli_stmt_close($stmt);
+            for ($i = 0; $i < $count; $i++) {
 
-        go_to("notices.php?view=1&msg=deleted");
+                if (isset($present[$i]) && $present[$i] == 'P') {
 
-    } else {
+                    $p++;
 
-        $done = "<h4 class='done'>Error : " .
-            htmlspecialchars(mysqli_error($conn)) . "</h4>";
-    }
+                    $sid = mysqli_real_escape_string($conn, $studentid[$i]);
+                    $name = mysqli_real_escape_string($conn, $names[$i]);
+                    $roll = mysqli_real_escape_string($conn, $classroll[$i]);
 
-    mysqli_stmt_close($stmt);
-}
+                    mysqli_query($conn, "
+                        INSERT INTO attendance_detail
+                        (uid, datetime, ip, studentid, name, class, year,
+                        divition, section, classroll, present)
+                        VALUES
+                        ('$uid','$date','$ip','$sid','$name','$class',
+                        '$year','$divition','$section','$roll','P')
+                    ");
+                }
+            }
 
-// ---------- CREATE / UPDATE ----------
-if (isset($_POST['submit'])) {
-    $uploadOk = 1;
-$target_dir = "uploads/";
+            $absent = $count - $p;
 
-echo $target_file = $target_dir . rand(). basename($_FILES["image"]["name"]);
-$imageFileType = strtolower(pathinfo($target_file,PATHINFO_EXTENSION));
+            $array = [
+                "uid" => $uid,
+                "datetime" => $date,
+                "type" => "Student",
+                "class" => $class,
+                "section" => $section,
+                "division" => $divition,
+                "year" => $year,
+                "total" => $count,
+                "present" => $p,
+                "absent" => $absent
+            ];
 
-// Check if file already exists
-if (file_exists($target_file)) {
-    $redalert="<h4 class='redalert'>Sorry, file already exists</h4>";
-    $uploadOk = 0;
-}
-// Check file size
-if ($_FILES["image"]["size"] > 500000) {
-	$redalert="<h4 class='redalert'>Sorry, your file is too large</h4>";
-    $uploadOk = 0;
-}
-// Allow certain file formats
-if($imageFileType != "jpg" && $imageFileType != "png" && $imageFileType != "jpeg"
-&& $imageFileType != "gif" && $imageFileType != "pdf" ) {
-	$redalert="<h4 class='redalert'>Sorry, only pdf JPG, JPEG, PNG & GIF files are allowed</h4>";
-    $uploadOk = 0;
-}
+            insert_data($conn, $array, "attendance");
 
-    $id   = (int)$_POST['nid'];
-    $type = trim($_POST['type']);
-    $date = trim($_POST['date']);
-    $name = trim($_POST['name']);
-
-    if ($type === "" || $date === "" || $name === "") {
-
-        $done = "<h4 class='done'>Type, Date ও Name অবশ্যই দিতে হবে</h4>";
-
-        $edit = array(
-            "nid" => $id ? $id : "",
-            "type" => $type,
-            "date" => $date,
-            "name" => $name
-        );
-
-    } else {
-
-        if ($id > 0) {
-
-            // UPDATE
-            $stmt = mysqli_prepare(
-                $conn,
-                "UPDATE `notices`
-                SET `type`=?, `date`=?, `name`=?, `name`=?,
-                `updatetime`=?, `upid`=?, `upip`=?
-                WHERE `nid`=?"
-            );
-
-            mysqli_stmt_bind_param(
-                $stmt,
-                "ssssssi",
-                $type,
-                $date,
-                $name,
-                $target_file,
-                $today,
-                $userid,
-                $ip,
-                $id
-            );
-
-            $okmsg = "updated";
+            if ($success) {
+                echo "<script>
+                    window.location.href='index.php?action=atend-preview&"
+                    . http_build_query([
+                        'datetime' => $date,
+                        'type' => 'Student',
+                        'class' => $class,
+                        'section' => $section,
+                        'division' => $divition
+                    ]) . "';
+                </script>";
+                exit;
+            }
 
         } else {
-
-            // CREATE
-            $stmt = mysqli_prepare(
-                $conn,
-                "INSERT INTO `notices`
-                (`datetime`, `ip`, `type`, `date`, `name`, `file`)
-                VALUES (?, ?, ?, ?, ?,?)"
-            );
-
-            mysqli_stmt_bind_param(
-                $stmt,
-                "ssssss",
-                $today,
-                $ip,
-                $type,
-                $date,
-                $name,
-                $target_file
-            );
-           $okmsg = "created"; 
-            
+            $error = "Already Inserted";
         }
+    }
 
-        if (mysqli_stmt_execute($stmt)) {
-            $last_id = mysqli_insert_id($conn);
-            
-            if ($last_id) 
-{
-	move_uploaded_file($_FILES["image"]["tmp_name"], $target_file);
-    
-	
-} 
 
-            mysqli_stmt_close($stmt);
+    // TEACHER ATTENDANCE
 
-            go_to("notices.php?msg=" . $okmsg);
+    if ($type == 'Teacher' && isset($_POST['teacsub'])) {
+
+        $ids = $_POST['teacherid'] ?? [];
+        $count = count($ids);
+        $p = 0;
+
+        $check = mysqli_query($conn, "
+            SELECT * FROM attendance
+            WHERE datetime='$date'
+            AND type='Teacher'
+            AND class=''
+            AND section=''
+            AND division='$divition'
+        ");
+
+        if (mysqli_num_rows($check) == 0) {
+
+            foreach ($ids as $i => $sid) {
+
+                if (isset($present[$i]) && $present[$i] == 'P') {
+
+                    $p++;
+
+                    $sid = mysqli_real_escape_string($conn, $sid);
+
+                    mysqli_query($conn, "
+                        INSERT INTO st_attendance
+                        (uid, datetime, ip, type, sid, present)
+                        VALUES
+                        ('$uid','$date','$ip','Teacher','$sid','P')
+                    ");
+                }
+            }
+
+            $absent = $count - $p;
+
+            $array = [
+                "uid" => $uid,
+                "datetime" => $date,
+                "type" => "Teacher",
+                "class" => "",
+                "ip" => $ip,
+                "section" => "",
+                "division" => $divition,
+                "total" => $count,
+                "present" => $p,
+                "absent" => $absent
+            ];
+
+            insert_data($conn, $array, "attendance");
+
+            if ($success) {
+                echo "<script>
+                    window.location.href='index.php?action=atend-preview&"
+                    . http_build_query([
+                        'datetime' => $date,
+                        'type' => 'Teacher',
+                        'class' => '',
+                        'section' => '',
+                        'division' => $divition
+                    ]) . "';
+                </script>";
+                exit;
+            }
 
         } else {
-
-            $done = "<h4 class='done'>Error : " .
-                htmlspecialchars(mysqli_error($conn)) . "</h4>";
-
-            $edit = array(
-                "nid" => $id ? $id : "",
-                "type" => $type,
-                "date" => $date,
-                "name" => $name
-            );
+            $error = "Already Inserted";
         }
-
-        mysqli_stmt_close($stmt);
-    }
-}
-
-// ---------- EDIT page data view ----------
-if (isset($_GET['edit'])) {
-
-    $eid = (int)$_GET['edit'];
-
-    $eres = mysqli_query(
-        $conn,
-        "SELECT `nid`, `type`, `date`, `name`
-        FROM `notices` WHERE `nid` = $eid"
-    );
-
-    if ($eres && mysqli_num_rows($eres) > 0) {
-        $edit = mysqli_fetch_assoc($eres);
     }
 
-    $view_mode = false;
+
+    // STAFF ATTENDANCE
+
+    if ($type == 'Staff' && isset($_POST['submit'])) {
+
+        $ids = $_POST['staffid'] ?? [];
+        $count = count($ids);
+        $p = 0;
+
+        $check = mysqli_query($conn, "
+            SELECT * FROM attendance
+            WHERE datetime='$date'
+            AND type='Staff'
+            AND class=''
+            AND section=''
+            AND division='$divition'
+        ");
+
+        if (mysqli_num_rows($check) == 0) {
+
+            foreach ($ids as $i => $sid) {
+
+                if (isset($present[$i]) && $present[$i] == 'P') {
+
+                    $p++;
+
+                    $sid = mysqli_real_escape_string($conn, $sid);
+
+                    mysqli_query($conn, "
+                        INSERT INTO st_attendance
+                        (uid, datetime, ip, type, sid, present)
+                        VALUES
+                        ('$uid','$date','$ip','Staff','$sid','P')
+                    ");
+                }
+            }
+
+            $absent = $count - $p;
+
+            $array = [
+                "uid" => $uid,
+                "datetime" => $date,
+                "type" => "Staff",
+                "class" => "",
+                "ip" => $ip,
+                "section" => "",
+                "division" => $divition,
+                "total" => $count,
+                "present" => $p,
+                "absent" => $absent
+            ];
+
+            insert_data($conn, $array, "attendance");
+
+            if ($success) {
+                echo "<script>
+                    window.location.href='index.php?action=atend-preview&"
+                    . http_build_query([
+                        'datetime' => $date,
+                        'type' => 'Staff',
+                        'class' => '',
+                        'section' => '',
+                        'division' => $divition
+                    ]) . "';
+                </script>";
+                exit;
+            }
+
+        } else {
+            $error = "Already Inserted";
+        }
+    }
 }
-
-// ---------- READ ----------
-$listres = false;
-
-if ($view_mode) {
-
-    $sql = "SELECT `nid`, `type`, `date`, `name`
-            FROM `notices`
-            ORDER BY `nid` DESC";
-
-    $listres = mysqli_query($conn, $sql);
-}
-
 ?>
 
 <style>
-    .action-btn {
-        display: inline-block;
-        padding: 6px 14px;
-        background: #333;
-        color: #fff;
-        text-decoration: none;
+.attendance-wrapper {
+    max-width: 1100px;
+    margin: 20px auto;
+    padding: 15px;
+}
+
+.attendance-heading {
+    text-align: center;
+    font-weight: 700;
+    margin-bottom: 25px;
+    color: #343a40;
+}
+
+.attendance-info {
+    background: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 10px;
+    padding: 15px;
+    margin-bottom: 20px;
+}
+
+.attendance-info .info-item {
+    margin-bottom: 8px;
+    font-size: 15px;
+}
+
+.attendance-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.attendance-table th {
+    background: #212529;
+    color: #fff;
+    padding: 13px;
+    text-align: center;
+}
+
+.attendance-table td {
+    padding: 12px;
+    vertical-align: middle;
+    border-bottom: 1px solid #dee2e6;
+}
+
+.attendance-table tbody tr:hover {
+    background: #f8f9fa;
+}
+
+.attendance-table .student-name {
+    font-weight: 600;
+}
+
+.present-checkbox {
+    width: 22px;
+    height: 22px;
+    cursor: pointer;
+    accent-color: #198754;
+}
+
+.present-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    color: #198754;
+}
+
+.attendance-submit {
+    width: 100%;
+    padding: 12px;
+    font-size: 17px;
+    font-weight: 600;
+    border-radius: 8px;
+    margin-top: 20px;
+}
+
+/* Mobile Responsive */
+
+@media(max-width: 767px) {
+
+    .attendance-wrapper {
+        padding: 10px;
+        margin: 10px auto;
+    }
+
+    .attendance-heading {
+        font-size: 22px;
+        margin-bottom: 18px;
+    }
+
+    .attendance-info {
+        padding: 12px;
+    }
+
+    .attendance-table thead {
+        display: none;
+    }
+
+    .attendance-table,
+    .attendance-table tbody,
+    .attendance-table tr,
+    .attendance-table td {
+        display: block;
+        width: 100%;
+    }
+
+    .attendance-table tr {
+        background: #fff;
+        border: 1px solid #dee2e6;
+        border-radius: 10px;
+        margin-bottom: 12px;
+        padding: 10px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    }
+
+    .attendance-table td {
         border: none;
-        border-radius: 4px;
-        cursor: pointer;
-        font-size: 14px;
+        padding: 7px 5px;
+        text-align: left;
     }
 
-    .action-btn:hover {
-        background: #555;
-        color: #fff;
+    .attendance-table td:first-child {
+        font-size: 15px;
+        font-weight: 600;
     }
 
-    .action-group {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        gap: 5px;
-        flex-wrap: wrap;
+    .attendance-table td:last-child {
+        border-top: 1px solid #eee;
+        margin-top: 5px;
+        padding-top: 12px;
     }
 
-    .action-group form {
-        margin: 0;
+    .present-checkbox {
+        width: 25px;
+        height: 25px;
     }
 
-    .notice-table {
-        width: 100%;
-        border-collapse: collapse;
-        text-align: center;
-        table-layout: fixed;
+    .attendance-submit {
+        position: sticky;
+        bottom: 10px;
+        z-index: 10;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.15);
     }
-
-    .notice-table th,
-    .notice-table td {
-        padding: 8px;
-        overflow-wrap: anywhere;
-        vertical-align: middle;
-    }
-
-    .notice-table th:last-child {
-        width: 190px;
-    }
-
-    .notice-table td:last-child {
-        width: 190px;
-    }
-
-    .notice-list {
-        width: 100%;
-        max-width: 100%;
-        margin: 25px auto 0;
-    }
-
-    .notice-list table {
-        margin: 0 auto;
-    }
-
-    @media (max-width: 600px) {
-        .notice-table th,
-        .notice-table td {
-            padding: 5px;
-            font-size: 12px;
-        }
-
-        .notice-table th:last-child,
-        .notice-table td:last-child {
-            width: 125px;
-        }
-
-        .action-btn {
-            padding: 5px 8px;
-            font-size: 12px;
-        }
-    }
+}
 </style>
 
-<section class="sec">
+<div class="container-fluid attendance-wrapper">
 
-    <h2 style="width:348px; margin-left:36%;">
-        <?php echo $view_mode ? 'Notice List' : 'Notices'; ?>
-    </h2>
+    <h3 class="attendance-heading">
+        <i class="fas fa-clipboard-check"></i>
+        Regular Attendance
+    </h3>
 
-    <?php echo $done; ?>
+    <?php if (isset($error)) { ?>
+        <div class="alert alert-danger text-center">
+            <?php echo htmlspecialchars($error); ?>
+        </div>
+    <?php } ?>
 
-    <?php if (!$view_mode) { ?>
+    <?php if ($type == 'Student') { ?>
 
-        <!-- CREATE / UPDATE FORM -->
+        <div class="attendance-info">
+            <div class="row">
 
-        <div class="row">
+                <div class="col-6 col-md-3 info-item">
+                    <strong>Class:</strong>
+                    <?php echo htmlspecialchars($class); ?>
+                </div>
 
-            <div class="PI">
+                <div class="col-6 col-md-3 info-item">
+                    <strong>Group:</strong>
+                    <?php echo htmlspecialchars($divition); ?>
+                </div>
 
-                <form action="notices.php" method="POST" enctype="multipart/form-data">
+                <div class="col-6 col-md-3 info-item">
+                    <strong>Section:</strong>
+                    <?php echo htmlspecialchars($section); ?>
+                </div>
 
-                    <input type="hidden" name="nid"
-                        value="<?php echo htmlspecialchars($edit['nid']); ?>">
+                <div class="col-6 col-md-3 info-item">
+                    <strong>Year:</strong>
+                    <?php echo htmlspecialchars($year); ?>
+                </div>
 
-                    <div class="frm">
-
-                        <label>Type :</label>
-
-                        <input type="text" name="type"
-                            value="<?php echo htmlspecialchars($edit['type']); ?>"
-                            required><br>
-
-                        <label>Date :</label>
-
-                        <input type="date" name="date"
-                            value="<?php echo htmlspecialchars($edit['date']); ?>"
-                            required><br>
-
-                        <label>Name :</label>
-
-                        <input type="text" name="name"
-                            value="<?php echo htmlspecialchars($edit['name']); ?>"
-                            required><br>
-                            
-                        <label>File :</label>
-
-                        <input type="file" name="image"
-                            required><br>    
-
-                    </div>
-
-                    <input type="submit" name="submit"
-                        value="<?php echo $edit['nid'] ? 'Update' : 'Submit'; ?>">
-
-                    <?php if ($edit['nid']) { ?>
-
-                        <a href="notices.php" class="action-btn">
-                            Cancel
-                        </a>
-
-                    <?php } ?>
-
-                    <a href="notices.php?view=1"
-                        target="_blank"
-                        class="action-btn">
-                        View
-                    </a>
-
-                </form>
+                <div class="col-12 info-item">
+                    <strong>Date:</strong>
+                    <?php echo htmlspecialchars($date); ?>
+                </div>
 
             </div>
-
         </div>
 
-    <?php } else { ?>
+        <?php
+        $sql = mysqli_query($conn, "
+            SELECT * FROM attendance_detail
+            WHERE datetime='$date'
+            AND class='$class'
+            AND section='$section'
+            AND year='$year'
+        ");
 
-        <!-- NOTICE LIST -->
+        if (mysqli_num_rows($sql) >= 1) {
+        ?>
 
-        <div class="row notice-list">
+            <div class="alert alert-danger text-center">
+                Already Inserted
+            </div>
 
-            <table border="1" cellpadding="6" cellspacing="0"
-                class="notice-table">
+        <?php } else {
 
-                <thead>
+            $query = "
+                SELECT * FROM students
+                WHERE class='$class'
+                AND year='$year'
+                AND divition='$divition'
+                AND section='$section'
+                AND online_power='on'
+            ";
 
-                    <tr>
-                        <th>#</th>
-                        <th>Type</th>
-                        <th>Date</th>
-                        <th>Name</th>
-                        <th>Action</th>
-                    </tr>
+            $data = mysqli_query($conn, $query);
+            $count = mysqli_num_rows($data);
+        ?>
 
-                </thead>
+            <form method="post" action="">
 
-                <tbody>
+                <div class="table-responsive">
+                    <table class="table attendance-table">
 
-                    <?php
-
-                    $sl = 0;
-
-                    if ($listres && mysqli_num_rows($listres) > 0) {
-
-                        while ($r = mysqli_fetch_assoc($listres)) {
-
-                            $sl++;
-
-                    ?>
-
+                        <thead>
                             <tr>
-
-                                <td><?php echo $sl; ?></td>
-
-                                <td>
-                                    <?php echo htmlspecialchars($r['type']); ?>
-                                </td>
-
-                                <td>
-                                    <?php echo htmlspecialchars($r['date']); ?>
-                                </td>
-
-                                <td>
-                                    <?php echo htmlspecialchars($r['name']); ?>
-                                </td>
-
-                                <td>
-
-                                    <div class="action-group">
-
-                                        <a href="notices.php?edit=<?php echo htmlspecialchars($r['nid']); ?>"
-                                            class="action-btn">
-                                            Edit
-                                        </a>
-
-                                        <form action="notices.php?view=1"
-                                            method="POST"
-                                            onsubmit="return confirm('সত্যিই ডিলিট করতে চান?');">
-
-                                            <input type="hidden" name="id"
-                                                value="<?php echo htmlspecialchars($r['nid']); ?>">
-
-                                            <input type="submit" name="delete"
-                                                value="Delete"
-                                                class="action-btn"
-                                                style="background:#dc3545; color:#fff;">
-
-                                        </form>
-
-                                    </div>
-
-                                </td>
-
+                                <th width="15%">Roll</th>
+                                <th>Name</th>
+                                <th width="20%">Present</th>
                             </tr>
+                        </thead>
 
-                        <?php
+                        <tbody>
 
-                        }
+                            <?php
+                            $i = 0;
 
-                    } else {
+                            while ($result = mysqli_fetch_assoc($data)) {
+                            ?>
 
-                        ?>
+                                <tr>
 
-                        <tr>
-                            <td colspan="5">কোনো Notice নেই</td>
-                        </tr>
+                                    <td>
+                                        <input type="hidden"
+                                            name="studentid[]"
+                                            value="<?php echo htmlspecialchars($result['studentid']); ?>">
 
-                    <?php } ?>
+                                        <input type="hidden"
+                                            name="classroll[]"
+                                            value="<?php echo htmlspecialchars($result['classroll']); ?>">
 
-                </tbody>
+                                        <input type="hidden"
+                                            name="name[]"
+                                            value="<?php echo htmlspecialchars($result['name']); ?>">
 
-            </table>
+                                        <span class="text-muted d-md-none">Roll: </span>
+                                        <?php echo htmlspecialchars($result['classroll']); ?>
+                                    </td>
 
-        </div>
+                                    <td class="student-name">
+                                        <?php echo htmlspecialchars($result['name']); ?>
+                                    </td>
+
+                                    <td>
+                                        <label class="present-label">
+                                            <input type="checkbox"
+                                                class="present-checkbox"
+                                                name="present[<?php echo $i; ?>]"
+                                                value="P">
+                                            Present
+                                        </label>
+                                    </td>
+
+                                </tr>
+
+                            <?php
+                                $i++;
+                            }
+                            ?>
+
+                        </tbody>
+
+                    </table>
+                </div>
+
+                <?php if ($count > 0) { ?>
+                    <button type="submit" name="stdsub"
+                        class="btn btn-success attendance-submit">
+                        <i class="fas fa-save"></i>
+                        Submit Attendance
+                    </button>
+                <?php } else { ?>
+                    <div class="alert alert-warning text-center">
+                        No Student Found!
+                    </div>
+                <?php } ?>
+
+            </form>
+
+        <?php } ?>
 
     <?php } ?>
 
-</section>
 
-<?php
-include 'footer.php';
-ob_end_flush();
-?>
+    <?php if ($type == 'Teacher') { ?>
+
+        <div class="attendance-info">
+            <strong>Type:</strong> Teacher
+            <span class="mx-3"></span>
+            <strong>Date:</strong> <?php echo htmlspecialchars($date); ?>
+        </div>
+
+        <form method="post" action="">
+
+            <?php
+            $data = mysqli_query($conn, "
+                SELECT * FROM teachers
+                WHERE online_power='on'
+            ");
+
+            $count = mysqli_num_rows($data);
+            ?>
+
+            <div class="table-responsive">
+                <table class="table attendance-table">
+
+                    <thead>
+                        <tr>
+                            <th width="20%">Teacher ID</th>
+                            <th>Name</th>
+                            <th width="20%">Present</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <?php
+                        $i = 0;
+                        while ($result = mysqli_fetch_assoc($data)) {
+                        ?>
+
+                            <tr>
+                                <td>
+                                    <input type="hidden"
+                                        name="teacherid[]"
+                                        value="<?php echo htmlspecialchars($result['teacherid']); ?>">
+
+                                    <span class="text-muted d-md-none">Teacher ID: </span>
+                                    <?php echo htmlspecialchars($result['teacherid']); ?>
+                                </td>
+
+                                <td class="student-name">
+                                    <?php echo htmlspecialchars($result['name']); ?>
+                                </td>
+
+                                <td>
+                                    <label class="present-label">
+                                        <input type="checkbox"
+                                            class="present-checkbox"
+                                            name="present[<?php echo $i; ?>]"
+                                            value="P">
+                                        Present
+                                    </label>
+                                </td>
+                            </tr>
+
+                        <?php
+                            $i++;
+                        }
+                        ?>
+
+                    </tbody>
+                </table>
+            </div>
+
+            <?php if ($count > 0) { ?>
+                <button type="submit" name="teacsub"
+                    class="btn btn-success attendance-submit">
+                    <i class="fas fa-save"></i>
+                    Submit Attendance
+                </button>
+            <?php } ?>
+
+        </form>
+
+    <?php } ?>
+
+
+    <?php if ($type == 'Staff') { ?>
+
+        <div class="attendance-info">
+            <strong>Type:</strong> Staff
+            <span class="mx-3"></span>
+            <strong>Date:</strong> <?php echo htmlspecialchars($date); ?>
+        </div>
+
+        <form method="post" action="">
+
+            <?php
+            $data = mysqli_query($conn, "
+                SELECT * FROM staffs
+                WHERE online_power='on'
+            ");
+
+            $count = mysqli_num_rows($data);
+            ?>
+
+            <div class="table-responsive">
+                <table class="table attendance-table">
+
+                    <thead>
+                        <tr>
+                            <th width="20%">Staff ID</th>
+                            <th>Name</th>
+                            <th width="20%">Present</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <?php
+                        $i = 0;
+                        while ($result = mysqli_fetch_assoc($data)) {
+                        ?>
+
+                            <tr>
+                                <td>
+                                    <input type="hidden"
+                                        name="staffid[]"
+                                        value="<?php echo htmlspecialchars($result['staffid']); ?>">
+
+                                    <span class="text-muted d-md-none">Staff ID: </span>
+                                    <?php echo htmlspecialchars($result['staffid']); ?>
+                                </td>
+
+                                <td class="student-name">
+                                    <?php echo htmlspecialchars($result['name']); ?>
+                                </td>
+
+                                <td>
+                                    <label class="present-label">
+                                        <input type="checkbox"
+                                            class="present-checkbox"
+                                            name="present[<?php echo $i; ?>]"
+                                            value="P">
+                                        Present
+                                    </label>
+                                </td>
+                            </tr>
+
+                        <?php
+                            $i++;
+                        }
+                        ?>
+
+                    </tbody>
+                </table>
+            </div>
+
+            <?php if ($count > 0) { ?>
+                <button type="submit" name="submit"
+                    class="btn btn-success attendance-submit">
+                    <i class="fas fa-save"></i>
+                    Submit Attendance
+                </button>
+            <?php } ?>
+
+        </form>
+
+    <?php } ?>
+
+</div>
