@@ -1,1073 +1,468 @@
-
-<!-- =====================================================
-     SECTION NAME: TOPBAR + NAVBAR
-     Government College Website
-===================================================== -->
-
-<!-- BOOTSTRAP 5 CSS -->
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-
-<!-- FONT AWESOME -->
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
-
-
-<!-- =====================================================
-     SECTION CSS: TOPBAR + NAVBAR
-===================================================== -->
-
-<style>
-
-/* ---------- TOPBAR ---------- */
-
-.college-header .college-topbar {
-    background: #102d50;
-    color: #ffffff;
-    padding: 10px 0;
-    font-size: 14px;
-}
-
-.college-header .topbar-container {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
-}
-
-.college-header .topbar-info {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 25px;
-}
-
-.college-header .topbar-item {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.college-header .topbar-item i {
-    color: #f4bd50;
-}
-
-.college-header .topbar-item a {
-    color: #ffffff;
-    text-decoration: none;
-}
-
-.college-header .topbar-item a:hover {
-    color: #f4bd50;
-}
-
-
-/* ---------- MAIN NAVBAR ---------- */
-
-.college-header .college-main-navbar {
-    background: #ffffff;
-    border-bottom: 1px solid #e8edf3;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.05);
-    position: relative;
-    z-index: 1000;
-}
-
-.college-header .navbar-container {
-    min-height: 95px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 25px;
-}
-
-.college-header .college-brand {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    text-decoration: none;
-    flex-shrink: 0;
-}
-
-.college-header .college-logo {
-    width: 72px;
-    height: 72px;
-    object-fit: contain;
-}
-
-.college-header .government-logo {
-    width: 58px;
-    height: 58px;
-    object-fit: contain;
-}
-
-.college-header .brand-divider {
-    height: 55px;
-    width: 1px;
-    background: #dce2e9;
-}
-
-.college-header .college-brand-text {
-    display: flex;
-    flex-direction: column;
-}
-
-.college-header .college-brand-text strong {
-    font-size: 19px;
-    color: #102d50;
-    font-weight: 800;
-    line-height: 1.4;
-}
-
-.college-header .college-brand-text span {
-    font-size: 12px;
-    color: #7b8795;
-    font-weight: 600;
-}
-
-
-/* ---------- DESKTOP MENU ---------- */
-
-.college-header .desktop-navigation {
-    display: flex;
-    align-items: center;
-    gap: 3px;
-}
-
-.college-header .desktop-navigation .nav-link {
-    color: #24364b;
-    font-size: 14px;
-    font-weight: 700;
-    padding: 13px 12px;
-    border-radius: 5px;
-    transition: all 0.3s ease;
-}
-
-.college-header .desktop-navigation .nav-link:hover,
-.college-header .desktop-navigation .nav-link.active {
-    color: #ffffff;
-    background: #153c68;
-}
-
-.college-header .desktop-navigation .dropdown-menu {
-    border: none;
-    border-radius: 8px;
-    padding: 10px;
-    min-width: 220px;
-    box-shadow: 0 10px 35px rgba(0,0,0,0.13);
-}
-
-.college-header .desktop-navigation .dropdown-item {
-    font-size: 14px;
-    font-weight: 600;
-    padding: 10px 13px;
-    border-radius: 5px;
-    color: #34465c;
-}
-
-.college-header .desktop-navigation .dropdown-item:hover {
-    background: #edf3f9;
-    color: #153c68;
-}
-
-
-/* ---------- MOBILE TOGGLE ---------- */
-
-.college-header .mobile-menu-toggle {
-    display: none;
-    width: 48px;
-    height: 45px;
-    border: none;
-    border-radius: 7px;
-    background: #153c68;
-    color: #ffffff;
-    font-size: 21px;
-    cursor: pointer;
-    align-items: center;
-    justify-content: center;
-}
-
-
-/* ---------- SIDEBAR OVERLAY ---------- */
-
-.college-header .sidebar-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.55);
-    z-index: 2000;
-    opacity: 0;
-    visibility: hidden;
-    transition: all 0.35s ease;
-}
-
-.college-header .sidebar-overlay.show {
-    opacity: 1;
-    visibility: visible;
-}
-
-
-/* ---------- LEFT SIDEBAR ---------- */
-
-.college-header .college-sidebar {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 310px;
-    max-width: 85%;
-    height: 100vh;
-    background: #ffffff;
-    z-index: 2001;
-    overflow-y: auto;
-    padding: 25px 18px;
-    transform: translateX(-105%);
-    transition: transform 0.35s ease;
-    box-shadow: 10px 0 30px rgba(0,0,0,0.12);
-}
-
-.college-header .college-sidebar.open {
-    transform: translateX(0);
-}
-
-.college-header .sidebar-header {
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-    margin-bottom: 25px;
-    padding-bottom: 15px;
-    border-bottom: 1px solid #e7ebf0;
-}
-
-.college-header .sidebar-close {
-    width: 40px;
-    height: 40px;
-    background: #edf2f7;
-    color: #153c68;
-    border: none;
-    border-radius: 6px;
-    font-size: 19px;
-    cursor: pointer;
-}
-
-.college-header .sidebar-close:hover {
-    background: #153c68;
-    color: #ffffff;
-}
-
-
-/* ---------- SIDEBAR LINKS ---------- */
-
-.college-header .sidebar-menu,
-.college-header .sidebar-submenu,
-.college-header .sidebar-nested-menu {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-}
-
-.college-header .sidebar-menu > li {
-    margin-bottom: 5px;
-}
-
-.college-header .sidebar-menu a {
-    text-decoration: none;
-    color: #263a50;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 13px 14px;
-    font-size: 15px;
-    font-weight: 700;
-    border-radius: 6px;
-    transition: all 0.25s ease;
-}
-
-.college-header .sidebar-menu a:hover {
-    background: #edf3f9;
-    color: #153c68;
-}
-
-.college-header .sidebar-menu a .menu-left {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.college-header .sidebar-menu a .menu-left i {
-    width: 20px;
-    color: #bd9138;
-    text-align: center;
-}
-
-.college-header .sidebar-arrow {
-    font-size: 12px;
-    transition: transform 0.3s ease;
-}
-
-.college-header .sidebar-menu li.expanded > a .sidebar-arrow {
-    transform: rotate(180deg);
-}
-
-.college-header .sidebar-submenu {
-    display: none;
-    padding-left: 18px;
-    margin: 5px 0;
-    border-left: 2px solid #dce6f0;
-    margin-left: 20px;
-}
-
-.college-header .sidebar-submenu a {
-    font-size: 14px;
-    font-weight: 600;
-    padding: 11px 12px;
-}
-
-.college-header .sidebar-nested-menu {
-    display: none;
-    padding-left: 15px;
-    border-left: 2px solid #e5eaf0;
-    margin-left: 17px;
-}
-
-.college-header .sidebar-nested-menu a {
-    font-size: 13px;
-    font-weight: 500;
-    padding: 10px;
-}
-
-
-/* ---------- RESPONSIVE ---------- */
-
-@media (max-width: 1199px) {
-
-    .college-header .desktop-navigation {
-        display: none;
-    }
-
-    .college-header .mobile-menu-toggle {
-        display: flex;
-    }
-
-}
-
-@media (max-width: 767px) {
-
-    .college-header .topbar-container {
-        justify-content: center;
-    }
-
-    .college-header .topbar-info {
-        justify-content: center;
-        gap: 8px 18px;
-    }
-
-    .college-header .topbar-item {
-        font-size: 12px;
-    }
-
-    .college-header .navbar-container {
-        min-height: 78px;
-    }
-
-    .college-header .college-logo {
-        width: 55px;
-        height: 55px;
-    }
-
-    .college-header .government-logo {
-        width: 45px;
-        height: 45px;
-    }
-
-    .college-header .brand-divider {
-        height: 40px;
-    }
-
-    .college-header .college-brand-text strong {
-        font-size: 14px;
-    }
-
-    .college-header .college-brand-text span {
-        font-size: 10px;
-    }
-
-    .college-header .mobile-menu-toggle {
-        width: 43px;
-        height: 42px;
-        font-size: 19px;
-    }
-
-}
-
-@media (max-width: 380px) {
-
-    .college-header .college-brand {
-        gap: 7px;
-    }
-
-    .college-header .college-logo {
-        width: 43px;
-        height: 43px;
-    }
-
-    .college-header .government-logo {
-        width: 38px;
-        height: 38px;
-    }
-
-    .college-header .college-brand-text strong {
-        font-size: 12px;
-    }
-
-}
-
-</style>
-
-
-<!-- =====================================================
-     SECTION HTML: TOPBAR
-===================================================== -->
-
-<section class="college-header">
-
-    <div class="college-topbar">
-
-        <div class="container topbar-container">
-
-            <div class="topbar-info">
-
-                <div class="topbar-item">
-                    <i class="fa-solid fa-building-columns"></i>
-                    <span>EIIN: 100204</span>
-                </div>
-
-                <div class="topbar-item">
-                    <i class="fa-solid fa-phone"></i>
-                    <a href="tel:01865524454">01865-524454</a>
-                </div>
-
-                <div class="topbar-item">
-                    <i class="fa-solid fa-envelope"></i>
-                    <a href="mailto:info@college.edu.bd">
-                        info@college.edu.bd
-                    </a>
-                </div>
-
-            </div>
-
-        </div>
-
+<!doctype html>
+<html lang="bn">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>সরকারি আদর্শ কলেজ</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="assets/css/style.css" rel="stylesheet">
+</head>
+
+<body id="home">
+    <div class="top">
+        <div class="container d-flex justify-content-between flex-wrap"><span><i class="fa-solid fa-id-card"></i> EIIN:
+                ১০০০০০</span><a href="tel:01700000000"><i class="fa-solid fa-phone"></i> ০১৭০০-০০০০০০</a></div>
     </div>
-
-
-    <!-- =================================================
-         MAIN NAVBAR
-    ================================================== -->
-
-    <nav class="college-main-navbar">
-
-        <div class="container navbar-container">
-
-            <!-- LEFT: COLLEGE BRAND -->
-
-            <a href="index.html" class="college-brand">
-
-                <img
-                    src="https://placehold.co/150x150/ffffff/153c68.png?text=COLLEGE"
-                    alt="College Logo"
-                    class="college-logo"
-                >
-
-                <div class="brand-divider"></div>
-
-                <img
-                    src="https://placehold.co/150x150/ffffff/153c68.png?text=GOVT"
-                    alt="Government Logo"
-                    class="government-logo"
-                >
-
-                <div class="college-brand-text">
-
-                    <strong>সরকারি কলেজের নাম</strong>
-
-                    <span>Government College</span>
-
-                </div>
-
-            </a>
-
-
-            <!-- RIGHT: DESKTOP NAVIGATION -->
-
-            <div class="desktop-navigation">
-
-                <a href="index.html" class="nav-link active">
-                    Home
-                </a>
-
-                <a href="about.html" class="nav-link">
-                    About
-                </a>
-
-                <div class="dropdown">
-
-                    <a href="#" class="nav-link dropdown-toggle"
-                       data-bs-toggle="dropdown">
-                        Administration
-                    </a>
-
-                    <ul class="dropdown-menu">
-
-                        <li>
-                            <a class="dropdown-item" href="principal.html">
-                                Principal's Message
-                            </a>
+    <nav class="nav-main sticky-top">
+        <div class="container d-flex align-items-center justify-content-between">
+            <a class="brand" href="#home"><img src="https://img.icons8.com/color/96/graduation-cap.png"
+                    alt="কলেজ লোগো"><img
+                    src="https://upload.wikimedia.org/wikipedia/commons/8/84/Government_Seal_of_Bangladesh.svg"
+                    alt="বাংলাদেশ সরকারের লোগো"></a>
+            <button class="toggle d-xl-none" data-bs-toggle="offcanvas" data-bs-target="#menu"
+                aria-label="মেনু খুলুন"><i class="fa-solid fa-bars"></i></button>
+            <div class="offcanvas-xl offcanvas-start" id="menu" tabindex="-1">
+                <div class="offcanvas-header justify-content-end"><button class="btn-close" data-bs-dismiss="offcanvas"
+                        data-bs-target="#menu" aria-label="বন্ধ করুন"></button></div>
+                <div class="offcanvas-body">
+                    <ul class="menu">
+                        <li><a href="#home"><i class="fa-solid fa-house"></i> হোম</a></li>
+                        <li class="has"><a href="#" role="button" aria-expanded="false">কলেজ পরিচিতি <i
+                                    class="fa-solid fa-angle-down"></i></a>
+                            <ul class="sub">
+                                <li><a href="#about">কলেজের ইতিহাস</a></li>
+                                <li><a href="#about">লক্ষ্য ও উদ্দেশ্য</a></li>
+                                <li><a href="#heads">অধ্যক্ষের বাণী</a></li>
+                            </ul>
                         </li>
-
-                        <li>
-                            <a class="dropdown-item" href="vice-principal.html">
-                                Vice Principal's Message
-                            </a>
+                        <li class="has"><a href="#" role="button" aria-expanded="false">একাডেমিক <i
+                                    class="fa-solid fa-angle-down"></i></a>
+                            <ul class="sub">
+                                <li><a href="#courses">উচ্চ মাধ্যমিক</a></li>
+                                <li><a href="#courses">ডিগ্রি (পাস)</a></li>
+                                <li><a href="#courses">অনার্স</a></li>
+                                <li><a href="#academic">ক্লাস রুটিন</a></li>
+                                <li><a href="#academic">একাডেমিক ক্যালেন্ডার</a></li>
+                            </ul>
                         </li>
-
-                        <li>
-                            <a class="dropdown-item" href="teachers.html">
-                                Teachers
-                            </a>
+                        <li class="has"><a href="#" role="button" aria-expanded="false">Student <i
+                                    class="fa-solid fa-angle-down"></i></a>
+                            <ul class="sub">
+                                <li class="has"><a href="#" role="button" aria-expanded="false">ভর্তি তথ্য <i
+                                            class="fa-solid fa-angle-down"></i></a>
+                                    <ul class="sub">
+                                        <li><a href="#notice">HSC ভর্তি</a></li>
+                                        <li><a href="#notice">অনার্স ভর্তি</a></li>
+                                        <li><a href="#notice">ভর্তি ফি</a></li>
+                                    </ul>
+                                </li>
+                                <li class="has"><a href="#" role="button" aria-expanded="false">পরীক্ষা ও ফলাফল <i
+                                            class="fa-solid fa-angle-down"></i></a>
+                                    <ul class="sub">
+                                        <li><a href="#notice">পরীক্ষার রুটিন</a></li>
+                                        <li><a href="#notice">ফলাফল</a></li>
+                                    </ul>
+                                </li>
+                                <li><a href="#academic">ইউনিফর্ম</a></li>
+                                <li><a href="#academic">ছাত্রাবাস</a></li>
+                            </ul>
                         </li>
-
-                        <li>
-                            <a class="dropdown-item" href="staffs.html">
-                                Officers & Staff
-                            </a>
-                        </li>
-
-                        <li>
-                            <a class="dropdown-item" href="governing-body.html">
-                                Governing Body
-                            </a>
-                        </li>
-
+                        <li><a href="#teachers">শিক্ষক</a></li>
+                        <li><a href="#notice">নোটিশ</a></li>
+                        <li><a href="#gallery">গ্যালারি</a></li>
+                        <li><a href="#contact">যোগাযোগ</a></li>
                     </ul>
-
                 </div>
-
-
-                <!-- STUDENT MENU -->
-
-                <div class="dropdown">
-
-                    <a href="#" class="nav-link dropdown-toggle"
-                       data-bs-toggle="dropdown">
-                        Student
-                    </a>
-
-                    <ul class="dropdown-menu">
-
-                        <li>
-                            <a class="dropdown-item" href="student-list.html">
-                                Student List
-                            </a>
-                        </li>
-
-                        <li>
-                            <a class="dropdown-item" href="class-wise.html">
-                                Class Wise Students
-                            </a>
-                        </li>
-
-                        <li>
-                            <a class="dropdown-item" href="admission.html">
-                                Admission
-                            </a>
-                        </li>
-
-                        <li>
-                            <a class="dropdown-item" href="results.html">
-                                Examination Results
-                            </a>
-                        </li>
-
-                    </ul>
-
-                </div>
-
-
-                <a href="academic.html" class="nav-link">
-                    Academic
-                </a>
-
-                <a href="notice.html" class="nav-link">
-                    Notice
-                </a>
-
-                <a href="gallery.html" class="nav-link">
-                    Gallery
-                </a>
-
-                <a href="contact.html" class="nav-link">
-                    Contact
-                </a>
-
             </div>
-
-
-            <!-- MOBILE TOGGLE BUTTON -->
-
-            <button
-                type="button"
-                class="mobile-menu-toggle"
-                id="collegeMenuOpen"
-                aria-label="Open Navigation Menu"
-                aria-expanded="false"
-            >
-
-                <i class="fa-solid fa-bars"></i>
-
-            </button>
-
         </div>
-
     </nav>
-
-
-    <!-- =================================================
-         MOBILE LEFT SIDEBAR
-         No Logo Inside Sidebar
-    ================================================== -->
-
-    <div class="sidebar-overlay" id="collegeSidebarOverlay"></div>
-
-    <aside class="college-sidebar" id="collegeSidebar">
-
-        <div class="sidebar-header">
-
-            <button
-                class="sidebar-close"
-                type="button"
-                id="collegeMenuClose"
-                aria-label="Close Navigation Menu"
-            >
-
-                <i class="fa-solid fa-xmark"></i>
-
-            </button>
-
+    <div id="slider" class="carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="4000"
+        data-bs-pause="false">
+        <div class="carousel-inner">
+            <div class="carousel-item active"><img
+                    src="https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1600&q=70"
+                    alt="কলেজ ক্যাম্পাসের ছবি 1"></div>
+            <div class="carousel-item "><img
+                    src="https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=1600&q=70"
+                    alt="কলেজ ক্যাম্পাসের ছবি 2"></div>
+            <div class="carousel-item "><img
+                    src="https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1600&q=70"
+                    alt="কলেজ ক্যাম্পাসের ছবি 3"></div>
+            <div class="carousel-item "><img
+                    src="https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=1600&q=70"
+                    alt="কলেজ ক্যাম্পাসের ছবি 4"></div>
         </div>
-
-
-        <ul class="sidebar-menu">
-
-            <li>
-
-                <a href="index.html">
-                    <span class="menu-left">
-                        <i class="fa-solid fa-house"></i>
-                        Home
-                    </span>
-                </a>
-
-            </li>
-
-
-            <li>
-
-                <a href="about.html">
-                    <span class="menu-left">
-                        <i class="fa-solid fa-circle-info"></i>
-                        About College
-                    </span>
-                </a>
-
-            </li>
-
-
-            <!-- ADMINISTRATION -->
-
-            <li class="sidebar-has-submenu">
-
-                <a href="javascript:void(0)" class="sidebar-menu-toggle">
-
-                    <span class="menu-left">
-                        <i class="fa-solid fa-building-columns"></i>
-                        Administration
-                    </span>
-
-                    <i class="fa-solid fa-chevron-down sidebar-arrow"></i>
-
-                </a>
-
-                <ul class="sidebar-submenu">
-
-                    <li>
-                        <a href="principal.html">Principal's Message</a>
-                    </li>
-
-                    <li>
-                        <a href="vice-principal.html">Vice Principal's Message</a>
-                    </li>
-
-                    <li>
-                        <a href="teachers.html">Teachers</a>
-                    </li>
-
-                    <li>
-                        <a href="staffs.html">Officers & Staff</a>
-                    </li>
-
-                    <li>
-                        <a href="governing-body.html">Governing Body</a>
-                    </li>
-
-                    <li>
-                        <a href="committee.html">College Committee</a>
-                    </li>
-
-                </ul>
-
-            </li>
-
-
-            <!-- STUDENT WITH NESTED SUBMENU -->
-
-            <li class="sidebar-has-submenu">
-
-                <a href="javascript:void(0)" class="sidebar-menu-toggle">
-
-                    <span class="menu-left">
-                        <i class="fa-solid fa-user-graduate"></i>
-                        Student
-                    </span>
-
-                    <i class="fa-solid fa-chevron-down sidebar-arrow"></i>
-
-                </a>
-
-
-                <ul class="sidebar-submenu">
-
-                    <li>
-                        <a href="student-list.html">
-                            All Students
-                        </a>
-                    </li>
-
-
-                    <!-- NESTED SUBMENU -->
-
-                    <li class="sidebar-has-submenu">
-
-                        <a href="javascript:void(0)" class="sidebar-menu-toggle">
-
-                            <span class="menu-left">
-                                Class Wise Students
-                            </span>
-
-                            <i class="fa-solid fa-chevron-down sidebar-arrow"></i>
-
-                        </a>
-
-
-                        <ul class="sidebar-nested-menu">
-
-                            <li>
-                                <a href="students-class-11.html">
-                                    Class Eleven
-                                </a>
+    </div>
+    <div class="container">
+        <div class="ticker"><b>নোটিশ:</b>
+            <div>
+                <p>একাদশ শ্রেণির বার্ষিক পরীক্ষার রুটিন প্রকাশিত হয়েছে। অনার্স ১ম বর্ষে ভর্তি কার্যক্রম চলছে। বিস্তারিত
+                    নোটিশ বোর্ডে দেখুন।</p>
+            </div>
+        </div>
+    </div>
+    <main>
+        <section id="notice" class="sec ">
+            <div class="container">
+                <h2>নোটিশ বোর্ড</h2>
+                <div class="board">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>তারিখ</th>
+                                <th>শিরোনাম</th>
+                                <th>ফাইল</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="date"><b>২৮</b> ডিসেম্বর ২০২৬</td>
+                                <td>একাদশ শ্রেণির বার্ষিক পরীক্ষার রুটিন</td>
+                                <td><a href="assets/files/notice.pdf" download="notice-1.pdf"
+                                        aria-label="একাদশ শ্রেণির বার্ষিক পরীক্ষার রুটিন PDF ডাউনলোড"><i
+                                            class="fa-solid fa-file-pdf"></i></a></td>
+                            </tr>
+                            <tr>
+                                <td class="date"><b>২০</b> ডিসেম্বর ২০২৬</td>
+                                <td>অনার্স ১ম বর্ষের ভর্তি বিজ্ঞপ্তি</td>
+                                <td><a href="assets/files/notice.pdf" download="notice-2.pdf"
+                                        aria-label="অনার্স ১ম বর্ষের ভর্তি বিজ্ঞপ্তি PDF ডাউনলোড"><i
+                                            class="fa-solid fa-file-pdf"></i></a></td>
+                            </tr>
+                            <tr>
+                                <td class="date"><b>১৪</b> ডিসেম্বর ২০২৬</td>
+                                <td>শহীদ বুদ্ধিজীবী দিবস পালন</td>
+                                <td><a href="assets/files/notice.pdf" download="notice-3.pdf"
+                                        aria-label="শহীদ বুদ্ধিজীবী দিবস পালন PDF ডাউনলোড"><i
+                                            class="fa-solid fa-file-pdf"></i></a></td>
+                            </tr>
+                            <tr>
+                                <td class="date"><b>০৫</b> ডিসেম্বর ২০২৬</td>
+                                <td>ডিগ্রি ফরম পূরণের সময়সূচি</td>
+                                <td><a href="assets/files/notice.pdf" download="notice-4.pdf"
+                                        aria-label="ডিগ্রি ফরম পূরণের সময়সূচি PDF ডাউনলোড"><i
+                                            class="fa-solid fa-file-pdf"></i></a></td>
+                            </tr>
+                            <tr>
+                                <td class="date"><b>০১</b> ডিসেম্বর ২০২৬</td>
+                                <td>শীতকালীন ছুটির নোটিশ</td>
+                                <td><a href="assets/files/notice.pdf" download="notice-5.pdf"
+                                        aria-label="শীতকালীন ছুটির নোটিশ PDF ডাউনলোড"><i
+                                            class="fa-solid fa-file-pdf"></i></a></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <p class="text-center m-0 py-2"><a href="#notice">সব নোটিশ</a></p>
+                </div>
+            </div>
+        </section>
+        <section id="about" class="sec tint">
+            <div class="container">
+                <h2>আমাদের সম্পর্কে</h2>
+                <div class="row g-4 align-items-center">
+                    <div class="col-lg-6">
+                        <p class="lead">সরকারি আদর্শ কলেজ এ অঞ্চলের একটি ঐতিহ্যবাহী শিক্ষা প্রতিষ্ঠান। উচ্চ মাধ্যমিক,
+                            ডিগ্রি ও অনার্স পর্যায়ে এখানে পাঠদান করা হয়।</p>
+                        <p>অভিজ্ঞ শিক্ষক, সমৃদ্ধ গ্রন্থাগার, বিজ্ঞানাগার ও সহশিক্ষা কার্যক্রম আমাদের শিক্ষার্থীদের
+                            এগিয়ে রাখে।</p>
+                    </div>
+                    <div class="col-lg-6"><img class="img-fluid rounded"
+                            src="https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=900&q=70"
+                            alt="কলেজ ভবন"></div>
+                </div>
+            </div>
+        </section>
+        <section id="heads" class="sec ">
+            <div class="container">
+                <h2>অধ্যক্ষ ও উপাধ্যক্ষ</h2>
+                <div class="row g-4">
+                    <div class="col-lg-6">
+                        <div class="head"><img src="https://randomuser.me/api/portraits/men/52.jpg" alt="অধ্যক্ষ">
+                            <div>
+                                <h3>প্রফেসর মোঃ আব্দুর রহমান</h3>
+                                <h4>অধ্যক্ষ</h4>
+                                <p>শিক্ষার্থীদের জ্ঞান, শৃঙ্খলা ও দেশপ্রেমে গড়ে তোলাই আমাদের অঙ্গীকার।</p><a
+                                    href="#contact">বিস্তারিত</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="head"><img src="https://randomuser.me/api/portraits/women/65.jpg" alt="উপাধ্যক্ষ">
+                            <div>
+                                <h3>প্রফেসর নাসরিন সুলতানা</h3>
+                                <h4>উপাধ্যক্ষ</h4>
+                                <p>শিক্ষার্থীদের জ্ঞান, শৃঙ্খলা ও দেশপ্রেমে গড়ে তোলাই আমাদের অঙ্গীকার।</p><a
+                                    href="#contact">বিস্তারিত</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section id="teachers" class="sec tint">
+            <div class="container">
+                <h2>আমাদের শিক্ষকবৃন্দ</h2>
+                <div class="track" id="track">
+                    <article class="teacher"><img src="https://randomuser.me/api/portraits/men/32.jpg"
+                            alt="মোঃ কামরুল হাসান">
+                        <h3>মোঃ কামরুল হাসান</h3>
+                        <p>সহকারী অধ্যাপক<br>বাংলা বিভাগ</p><a href="#contact">বিস্তারিত</a>
+                    </article>
+                    <article class="teacher"><img src="https://randomuser.me/api/portraits/women/44.jpg"
+                            alt="শারমিন আক্তার">
+                        <h3>শারমিন আক্তার</h3>
+                        <p>সহকারী অধ্যাপক<br>ইংরেজি বিভাগ</p><a href="#contact">বিস্তারিত</a>
+                    </article>
+                    <article class="teacher"><img src="https://randomuser.me/api/portraits/men/41.jpg"
+                            alt="তপন কুমার দাস">
+                        <h3>তপন কুমার দাস</h3>
+                        <p>সহকারী অধ্যাপক<br>পদার্থবিজ্ঞান বিভাগ</p><a href="#contact">বিস্তারিত</a>
+                    </article>
+                    <article class="teacher"><img src="https://randomuser.me/api/portraits/women/68.jpg"
+                            alt="ফারজানা ইয়াসমিন">
+                        <h3>ফারজানা ইয়াসমিন</h3>
+                        <p>সহকারী অধ্যাপক<br>রসায়ন বিভাগ</p><a href="#contact">বিস্তারিত</a>
+                    </article>
+                    <article class="teacher"><img src="https://randomuser.me/api/portraits/men/75.jpg"
+                            alt="মোঃ রফিকুল ইসলাম">
+                        <h3>মোঃ রফিকুল ইসলাম</h3>
+                        <p>সহকারী অধ্যাপক<br>গণিত বিভাগ</p><a href="#contact">বিস্তারিত</a>
+                    </article>
+                    <article class="teacher"><img src="https://randomuser.me/api/portraits/women/12.jpg"
+                            alt="সাবিনা খাতুন">
+                        <h3>সাবিনা খাতুন</h3>
+                        <p>সহকারী অধ্যাপক<br>অর্থনীতি বিভাগ</p><a href="#contact">বিস্তারিত</a>
+                    </article>
+                </div>
+            </div>
+        </section>
+        <section id="courses" class="sec ">
+            <div class="container">
+                <h2>কোর্সসমূহ</h2>
+                <div class="row g-4">
+                    <div class="col-6 col-lg-3"><a class="tile" href="#contact"><img
+                                src="https://img.icons8.com/color/96/test-tube.png" alt=""><b>বিজ্ঞান</b><span>HSC ও
+                                অনার্স</span></a></div>
+                    <div class="col-6 col-lg-3"><a class="tile" href="#contact"><img
+                                src="https://img.icons8.com/color/96/books.png" alt=""><b>মানবিক</b><span>HSC ও
+                                ডিগ্রি</span></a></div>
+                    <div class="col-6 col-lg-3"><a class="tile" href="#contact"><img
+                                src="https://img.icons8.com/color/96/briefcase.png" alt=""><b>ব্যবসায়
+                                শিক্ষা</b><span>HSC ও অনার্স</span></a></div>
+                    <div class="col-6 col-lg-3"><a class="tile" href="#contact"><img
+                                src="https://img.icons8.com/color/96/computer.png" alt=""><b>আইসিটি</b><span>সব
+                                বিভাগ</span></a></div>
+                </div>
+            </div>
+        </section>
+        <section id="academic" class="sec tint">
+            <div class="container">
+                <h2>একাডেমিক কর্নার</h2>
+                <div class="row g-4">
+                    <div class="col-6 col-lg-3"><a class="tile" href="#contact"><img
+                                src="https://img.icons8.com/color/96/calendar.png" alt=""><b>একাডেমিক
+                                ক্যালেন্ডার</b><span>বার্ষিক সূচি</span></a></div>
+                    <div class="col-6 col-lg-3"><a class="tile" href="#contact"><img
+                                src="https://img.icons8.com/color/96/timetable.png" alt=""><b>ক্লাস রুটিন</b><span>সব
+                                শ্রেণি</span></a></div>
+                    <div class="col-6 col-lg-3"><a class="tile" href="#contact"><img
+                                src="https://img.icons8.com/color/96/library.png" alt=""><b>গ্রন্থাগার</b><span>বই ও
+                                জার্নাল</span></a></div>
+                    <div class="col-6 col-lg-3"><a class="tile" href="#contact"><img
+                                src="https://img.icons8.com/color/96/exam.png" alt=""><b>ফলাফল</b><span>পরীক্ষার
+                                ফল</span></a></div>
+                </div>
+            </div>
+        </section>
+        <section id="stats" class="sec dark">
+            <div class="container">
+                <h2>পরিসংখ্যান</h2>
+                <div class="row g-4 text-center">
+                    <div class="col-6 col-lg-3"><img src="https://img.icons8.com/color/96/student-male.png"
+                            alt=""><strong data-n="4500">০</strong><span>শিক্ষার্থী</span></div>
+                    <div class="col-6 col-lg-3"><img src="https://img.icons8.com/color/96/teacher.png" alt=""><strong
+                            data-n="85">০</strong><span>শিক্ষক</span></div>
+                    <div class="col-6 col-lg-3"><img src="https://img.icons8.com/color/96/department.png" alt=""><strong
+                            data-n="16">০</strong><span>বিভাগ</span></div>
+                    <div class="col-6 col-lg-3"><img src="https://img.icons8.com/color/96/trophy.png" alt=""><strong
+                            data-n="92">০</strong><span>পাসের হার (%)</span></div>
+                </div>
+            </div>
+        </section>
+        <section class="parallax" id="parallax"
+            style="background-image:url(https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1600&q=70)">
+            <div class="container">
+                <h2>বাংলাদেশের শিক্ষার্থী, আগামীর নির্মাতা</h2>
+                <p>জ্ঞান অর্জন করো, মানুষের পাশে দাঁড়াও, দেশকে এগিয়ে নাও।</p>
+            </div>
+        </section>
+        <section id="gallery" class="sec ">
+            <div class="container">
+                <h2>গ্যালারি</h2>
+                <div class="row g-3">
+                    <div class="col-6 col-md-3"><button class="shot"
+                            data-full="https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1400&q=70"><img
+                                src="https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=500&q=70"
+                                alt="গ্যালারি ছবি 1" loading="lazy"></button></div>
+                    <div class="col-6 col-md-3"><button class="shot"
+                            data-full="https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=1400&q=70"><img
+                                src="https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=500&q=70"
+                                alt="গ্যালারি ছবি 2" loading="lazy"></button></div>
+                    <div class="col-6 col-md-3"><button class="shot"
+                            data-full="https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1400&q=70"><img
+                                src="https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=500&q=70"
+                                alt="গ্যালারি ছবি 3" loading="lazy"></button></div>
+                    <div class="col-6 col-md-3"><button class="shot"
+                            data-full="https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=1400&q=70"><img
+                                src="https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=500&q=70"
+                                alt="গ্যালারি ছবি 4" loading="lazy"></button></div>
+                    <div class="col-6 col-md-3"><button class="shot"
+                            data-full="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1400&q=70"><img
+                                src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=500&q=70"
+                                alt="গ্যালারি ছবি 5" loading="lazy"></button></div>
+                    <div class="col-6 col-md-3"><button class="shot"
+                            data-full="https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=1400&q=70"><img
+                                src="https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=500&q=70"
+                                alt="গ্যালারি ছবি 6" loading="lazy"></button></div>
+                    <div class="col-6 col-md-3"><button class="shot"
+                            data-full="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1400&q=70"><img
+                                src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=500&q=70"
+                                alt="গ্যালারি ছবি 7" loading="lazy"></button></div>
+                    <div class="col-6 col-md-3"><button class="shot"
+                            data-full="https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=1400&q=70"><img
+                                src="https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=500&q=70"
+                                alt="গ্যালারি ছবি 8" loading="lazy"></button></div>
+                </div>
+                <p class="text-center mt-4"><a class="btn btn-main" href="https://unsplash.com/s/photos/college"
+                        target="_blank" rel="noopener">সব ছবি দেখুন</a></p>
+            </div>
+        </section>
+        <section id="links" class="sec tint">
+            <div class="container">
+                <h2>জরুরি যোগাযোগ ও গুরুত্বপূর্ণ লিংক</h2>
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <h3>জরুরি যোগাযোগ</h3>
+                        <ul class="list">
+                            <li><a href="tel:999"><i class="fa-solid fa-phone"></i>জাতীয় জরুরি সেবা: ৯৯৯</a></li>
+                            <li><a href="tel:333"><i class="fa-solid fa-headset"></i>সরকারি তথ্যসেবা: ৩৩৩</a></li>
+                            <li><a href="tel:1098"><i class="fa-solid fa-child"></i>শিশু সহায়তা: ১০৯৮</a></li>
+                            <li><a href="tel:109"><i class="fa-solid fa-person-dress"></i>নারী ও শিশু সহায়তা: ১০৯</a>
                             </li>
-
-                            <li>
-                                <a href="students-class-12.html">
-                                    Class Twelve
-                                </a>
-                            </li>
-
-                            <li>
-                                <a href="students-degree.html">
-                                    Degree
-                                </a>
-                            </li>
-
-                            <li>
-                                <a href="students-honours.html">
-                                    Honours
-                                </a>
-                            </li>
-
-                            <li>
-                                <a href="students-masters.html">
-                                    Masters
-                                </a>
-                            </li>
-
                         </ul>
-
-                    </li>
-
-
-                    <!-- ANOTHER NESTED SUBMENU -->
-
-                    <li class="sidebar-has-submenu">
-
-                        <a href="javascript:void(0)" class="sidebar-menu-toggle">
-
-                            <span class="menu-left">
-                                Admission
-                            </span>
-
-                            <i class="fa-solid fa-chevron-down sidebar-arrow"></i>
-
-                        </a>
-
-                        <ul class="sidebar-nested-menu">
-
-                            <li>
-                                <a href="admission-circular.html">
-                                    Admission Circular
-                                </a>
-                            </li>
-
-                            <li>
-                                <a href="online-admission.html">
-                                    Online Admission
-                                </a>
-                            </li>
-
-                            <li>
-                                <a href="admission-result.html">
-                                    Admission Result
-                                </a>
-                            </li>
-
+                    </div>
+                    <div class="col-md-6">
+                        <h3>গুরুত্বপূর্ণ লিংক</h3>
+                        <ul class="list">
+                            <li><a href="https://moedu.gov.bd"><i class="fa-solid fa-landmark"></i>শিক্ষা
+                                    মন্ত্রণালয়</a></li>
+                            <li><a href="https://dshe.gov.bd"><i class="fa-solid fa-school"></i>মাউশি অধিদপ্তর</a></li>
+                            <li><a href="https://www.nu.ac.bd"><i class="fa-solid fa-university"></i>জাতীয়
+                                    বিশ্ববিদ্যালয়</a></li>
+                            <li><a href="http://www.educationboardresults.gov.bd"><i
+                                        class="fa-solid fa-square-poll-vertical"></i>শিক্ষা বোর্ড ফলাফল</a></li>
                         </ul>
-
-                    </li>
-
-
-                    <li>
-                        <a href="student-id.html">Student ID Card</a>
-                    </li>
-
-                    <li>
-                        <a href="student-routine.html">Class Routine</a>
-                    </li>
-
-                    <li>
-                        <a href="results.html">Exam Results</a>
-                    </li>
-
-                </ul>
-
-            </li>
-
-
-            <!-- ACADEMIC -->
-
-            <li class="sidebar-has-submenu">
-
-                <a href="javascript:void(0)" class="sidebar-menu-toggle">
-
-                    <span class="menu-left">
-                        <i class="fa-solid fa-book-open"></i>
-                        Academic
-                    </span>
-
-                    <i class="fa-solid fa-chevron-down sidebar-arrow"></i>
-
-                </a>
-
-                <ul class="sidebar-submenu">
-
-                    <li>
-                        <a href="departments.html">Departments</a>
-                    </li>
-
-                    <li>
-                        <a href="courses.html">Courses</a>
-                    </li>
-
-                    <li>
-                        <a href="syllabus.html">Syllabus</a>
-                    </li>
-
-                    <li>
-                        <a href="routine.html">Class Routine</a>
-                    </li>
-
-                    <li>
-                        <a href="academic-calendar.html">Academic Calendar</a>
-                    </li>
-
-                </ul>
-
-            </li>
-
-
-            <li>
-
-                <a href="notice.html">
-                    <span class="menu-left">
-                        <i class="fa-solid fa-bullhorn"></i>
-                        Notice Board
-                    </span>
-                </a>
-
-            </li>
-
-
-            <li>
-
-                <a href="events.html">
-                    <span class="menu-left">
-                        <i class="fa-solid fa-calendar-days"></i>
-                        Events
-                    </span>
-                </a>
-
-            </li>
-
-
-            <li>
-
-                <a href="gallery.html">
-                    <span class="menu-left">
-                        <i class="fa-solid fa-images"></i>
-                        Photo Gallery
-                    </span>
-                </a>
-
-            </li>
-
-
-            <li>
-
-                <a href="contact.html">
-                    <span class="menu-left">
-                        <i class="fa-solid fa-phone"></i>
-                        Contact
-                    </span>
-                </a>
-
-            </li>
-
-        </ul>
-
-    </aside>
-
-</section>
-
-
-<!-- =====================================================
-     SECTION JAVASCRIPT: NAVBAR
-===================================================== -->
-
-<script>
-
-(function () {
-
-    const collegeOpenButton =
-        document.getElementById('collegeMenuOpen');
-
-    const collegeCloseButton =
-        document.getElementById('collegeMenuClose');
-
-    const collegeSidebar =
-        document.getElementById('collegeSidebar');
-
-    const collegeOverlay =
-        document.getElementById('collegeSidebarOverlay');
-
-
-    // OPEN SIDEBAR
-
-    function collegeOpenSidebar() {
-
-        collegeSidebar.classList.add('open');
-
-        collegeOverlay.classList.add('show');
-
-        collegeOpenButton.setAttribute('aria-expanded', 'true');
-
-        document.body.style.overflow = 'hidden';
-
-    }
-
-
-    // CLOSE SIDEBAR
-
-    function collegeCloseSidebar() {
-
-        collegeSidebar.classList.remove('open');
-
-        collegeOverlay.classList.remove('show');
-
-        collegeOpenButton.setAttribute('aria-expanded', 'false');
-
-        document.body.style.overflow = '';
-
-    }
-
-
-    collegeOpenButton.addEventListener('click', collegeOpenSidebar);
-
-    collegeCloseButton.addEventListener('click', collegeCloseSidebar);
-
-    collegeOverlay.addEventListener('click', collegeCloseSidebar);
-
-
-    // SIDEBAR SUBMENU AND NESTED SUBMENU
-
-    const collegeMenuToggles =
-        collegeSidebar.querySelectorAll('.sidebar-menu-toggle');
-
-
-    collegeMenuToggles.forEach(function (collegeToggle) {
-
-        collegeToggle.addEventListener('click', function () {
-
-            const collegeParent = this.parentElement;
-
-            const collegeSubmenu =
-                collegeParent.querySelector(':scope > .sidebar-submenu, :scope > .sidebar-nested-menu');
-
-            if (!collegeSubmenu) return;
-
-            const collegeIsOpen =
-                collegeSubmenu.style.display === 'block';
-
-            collegeSubmenu.style.display =
-                collegeIsOpen ? 'none' : 'block';
-
-            collegeParent.classList.toggle('expanded', !collegeIsOpen);
-
-        });
-
-    });
-
-
-    // ESC KEY TO CLOSE
-
-    document.addEventListener('keydown', function (event) {
-
-        if (event.key === 'Escape') {
-
-            collegeCloseSidebar();
-
-        }
-
-    });
-
-
-    // CLOSE AFTER CLICKING A PAGE LINK
-
-    collegeSidebar.querySelectorAll('a[href]:not([href="javascript:void(0)"])')
-        .forEach(function (collegeLink) {
-
-            collegeLink.addEventListener('click', collegeCloseSidebar);
-
-        });
-
-})();
-
-</script>
-
-
-<!-- BOOTSTRAP 5 JAVASCRIPT -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section id="blog" class="sec ">
+            <div class="container">
+                <h2>ব্লগ</h2>
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <article class="post"><img
+                                src="https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=600&q=70"
+                                alt="">
+                            <h3>গ্রন্থাগার ব্যবহারের অভ্যাস</h3>
+                            <p>নিয়মিত পড়ার ছোট অভ্যাস কীভাবে ফলাফল বদলে দেয়।</p><a href="#blog">আরও পড়ুন</a>
+                        </article>
+                    </div>
+                    <div class="col-md-4">
+                        <article class="post"><img
+                                src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=600&q=70"
+                                alt="">
+                            <h3>দলগত পড়াশোনা</h3>
+                            <p>বন্ধুদের সাথে আলোচনা করে কঠিন বিষয় সহজ করা।</p><a href="#blog">আরও পড়ুন</a>
+                        </article>
+                    </div>
+                    <div class="col-md-4">
+                        <article class="post"><img
+                                src="https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=600&q=70"
+                                alt="">
+                            <h3>পরীক্ষার প্রস্তুতি</h3>
+                            <p>সময় ভাগ করে রিভিশনের একটি সহজ পরিকল্পনা।</p><a href="#blog">আরও পড়ুন</a>
+                        </article>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section id="contact" class="sec tint">
+            <div class="container">
+                <h2>যোগাযোগ</h2>
+                <div class="row g-4">
+                    <div class="col-lg-5">
+                        <ul class="list">
+                            <li><a href="#contact"><i class="fa-solid fa-location-dot"></i>কলেজ রোড, বরিশাল</a></li>
+                            <li><a href="tel:01700000000"><i class="fa-solid fa-mobile-screen"></i>০১৭০০-০০০০০০</a></li>
+                            <li><a href="mailto:info@college.edu.bd"><i
+                                        class="fa-solid fa-envelope"></i>info@college.edu.bd</a></li>
+                            <li><a href="#home"><i class="fa-solid fa-globe"></i>www.college.edu.bd</a></li>
+                            <li><a href="https://facebook.com"><i class="fa-brands fa-facebook"></i>ফেসবুক পেজ</a></li>
+                        </ul>
+                    </div>
+                    <div class="col-lg-7"><iframe title="মানচিত্র"
+                            src="https://www.google.com/maps?q=Barishal&output=embed" width="100%" height="340"
+                            loading="lazy"></iframe></div>
+                </div>
+            </div>
+        </section>
+    </main>
+    <footer>
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-sm-6 col-lg-3">
+                    <h3>সরকারি আদর্শ কলেজ</h3>
+                    <p>জ্ঞানই শক্তি, শিক্ষাই আলো।</p>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <h3>দ্রুত লিংক</h3>
+                    <ul>
+                        <li><a href="#about">আমাদের সম্পর্কে</a></li>
+                        <li><a href="#teachers">শিক্ষক</a></li>
+                        <li><a href="#gallery">গ্যালারি</a></li>
+                    </ul>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <h3>একাডেমিক</h3>
+                    <ul>
+                        <li><a href="#courses">কোর্সসমূহ</a></li>
+                        <li><a href="#notice">নোটিশ</a></li>
+                        <li><a href="#blog">ব্লগ</a></li>
+                    </ul>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <h3>যোগাযোগ</h3>
+                    <p>কলেজ রোড, বরিশাল<br>০১৭০০-০০০০০০<br>info@college.edu.bd</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <div class="copy">© ২০২৬ সরকারি আদর্শ কলেজ। সর্বস্বত্ব সংরক্ষিত।</div>
+    <div class="modal fade" id="box" tabindex="-1">
+        <div class="modal-dialog modal-xl modal-dialog-centered">
+            <div class="modal-content bg-transparent border-0"><button class="btn-close btn-close-white ms-auto"
+                    data-bs-dismiss="modal" aria-label="বন্ধ করুন"></button><img id="big" alt="বড় ছবি" class="w-100">
+                <div class="d-flex justify-content-between mt-2"><button class="btn btn-light"
+                        data-step="-1">আগের</button><button class="btn btn-light" data-step="1">পরের</button></div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/js/script.js"></script>
+</body>
+
+</html>
