@@ -13,16 +13,21 @@
 
 <body id="home">
     <div class="top">
-        <div class="container d-flex justify-content-between flex-wrap"><span><i class="fa-solid fa-id-card"></i> EIIN:
-                ১০০০০০</span><a href="tel:01700000000"><i class="fa-solid fa-phone"></i> ০১৭০০-০০০০০০</a></div>
+        <div class="container d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <span><i class="fa-solid fa-id-card"></i> EIIN: ১০০০০০</span>
+            <div class="d-flex flex-wrap gap-3">
+                <a href="tel:01700000000"><i class="fa-solid fa-mobile-screen"></i> মোবাইল: ০১৭০০-০০০০০০</a>
+                <a href="mailto:example@gmail.com"><i class="fa-solid fa-envelope"></i> example@gmail.com</a>
+            </div>
+        </div>
     </div>
     <nav class="nav-main sticky-top">
         <div class="container d-flex align-items-center justify-content-between">
             <a class="brand" href="#home">
-                <img
+			<img
                     src="https://upload.wikimedia.org/wikipedia/commons/8/84/Government_Seal_of_Bangladesh.svg"
                     alt="বাংলাদেশ সরকারের লোগো">
-                <img src="https://img.icons8.com/color/96/graduation-cap.png"
+			<img src="https://img.icons8.com/color/96/graduation-cap.png"
                     alt="কলেজ লোগো">
                 <h3>Dhaka কলেজের</h3>
             </a>
@@ -33,7 +38,7 @@
                         data-bs-target="#menu" aria-label="বন্ধ করুন"></button></div>
                 <div class="offcanvas-body">
                     <ul class="menu">
-                        <li><a href="#home"><i class="fa-solid fa-house"></i> হোম</a></li>
+                        <li><a href="#home">হোম</a></li>
                         <li class="has"><a href="#" role="button" aria-expanded="false">কলেজ পরিচিতি <i
                                     class="fa-solid fa-angle-down"></i></a>
                             <ul class="sub">
@@ -98,7 +103,7 @@
         </div>
     </div>
     <div class="container">
-        <div class="ticker"><b>নোটিশ:</b>
+        <div class="ticker"><b><i class="fa-solid fa-microphone"></i> নোটিশ:</b>
             <div>
                 <p>একাদশ শ্রেণির বার্ষিক পরীক্ষার রুটিন প্রকাশিত হয়েছে। অনার্স ১ম বর্ষে ভর্তি কার্যক্রম চলছে। বিস্তারিত
                     নোটিশ বোর্ডে দেখুন।</p>
@@ -168,11 +173,20 @@
                         <p class="lead">সরকারি আদর্শ কলেজ এ অঞ্চলের একটি ঐতিহ্যবাহী শিক্ষা প্রতিষ্ঠান। উচ্চ মাধ্যমিক,
                             ডিগ্রি ও অনার্স পর্যায়ে এখানে পাঠদান করা হয়।</p>
                         <p>অভিজ্ঞ শিক্ষক, সমৃদ্ধ গ্রন্থাগার, বিজ্ঞানাগার ও সহশিক্ষা কার্যক্রম আমাদের শিক্ষার্থীদের
-                            এগিয়ে রাখে।</p><a class="btn btn-main" href="about.html">বিস্তারিত</a>
+                            এগিয়ে রাখে।</p>
+                        <ul class="features">
+                            <li><i class="fa-solid fa-chalkboard-user"></i>অভিজ্ঞ শিক্ষক</li>
+                            <li><i class="fa-solid fa-book-open"></i>সমৃদ্ধ গ্রন্থাগার</li>
+                            <li><i class="fa-solid fa-flask"></i>বিজ্ঞানাগার</li>
+                            <li><i class="fa-solid fa-people-group"></i>সহশিক্ষা কার্যক্রম</li>
+                        </ul>
+                        <a class="btn btn-main" href="about.html">বিস্তারিত <i class="fa-solid fa-arrow-right"></i></a>
                     </div>
-                    <div class="col-lg-6"><img class="img-fluid rounded"
-                            src="https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=900&q=70"
-                            alt="কলেজ ভবন"></div>
+                    <div class="col-lg-6">
+                        <div class="about-photo"><img class="img-fluid"
+                                src="https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=900&q=70"
+                                alt="কলেজ ভবন"></div>
+                    </div>
                 </div>
             </div>
         </section>
@@ -449,18 +463,26 @@
                 </div>
                 <div class="col-sm-6 col-lg-3">
                     <h3>যোগাযোগ</h3>
-                    <p>কলেজ রোড, বরিশাল<br>০১৭০০-০০০০০০<br>info@college.edu.bd</p>
+                    <ul class="foot-contact">
+                        <li><i class="fa-solid fa-location-dot"></i><span>কলেজ রোড, বরিশাল</span></li>
+                        <li><i class="fa-solid fa-phone"></i><a href="tel:01700000000">০১৭০০-০০০০০০</a></li>
+                        <li><i class="fa-solid fa-envelope"></i><a href="mailto:info@college.edu.bd">info@college.edu.bd</a></li>
+                    </ul>
                 </div>
             </div>
         </div>
     </footer>
     <div class="copy">© ২০২৬ সরকারি আদর্শ কলেজ। সর্বস্বত্ব সংরক্ষিত।</div>
-    <div class="modal fade" id="box" tabindex="-1">
+    <div class="modal fade" id="box" tabindex="-1" aria-label="গ্যালারি">
         <div class="modal-dialog modal-xl modal-dialog-centered">
-            <div class="modal-content bg-transparent border-0"><button class="btn-close btn-close-white ms-auto"
-                    data-bs-dismiss="modal" aria-label="বন্ধ করুন"></button><img id="big" alt="বড় ছবি" class="w-100">
-                <div class="d-flex justify-content-between mt-2"><button class="btn btn-light"
-                        data-step="-1">আগের</button><button class="btn btn-light" data-step="1">পরের</button></div>
+            <div class="modal-content bg-transparent border-0"><button class="btn-close btn-close-white ms-auto mb-2"
+                    data-bs-dismiss="modal" aria-label="বন্ধ করুন"></button>
+                <div class="viewer">
+                    <img id="big" alt="বড় ছবি">
+                    <button class="nav-btn prev" data-step="-1" aria-label="আগের ছবি"><i class="fa-solid fa-chevron-left"></i></button>
+                    <button class="nav-btn next" data-step="1" aria-label="পরের ছবি"><i class="fa-solid fa-chevron-right"></i></button>
+                    <span class="count" id="count"></span>
+                </div>
             </div>
         </div>
     </div>
