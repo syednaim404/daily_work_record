@@ -13,10 +13,11 @@
 
 <body id="home">
     <div class="top">
-        <div class="container d-flex justify-content-between align-items-center flex-wrap gap-2">
-            <span><i class="fa-solid fa-id-card"></i> EIIN: ১০০০০০</span>
+        <div class="container d-flex align-items-center flex-wrap gap-2">
+            
             <div class="d-flex flex-wrap gap-3">
-                <a href="tel:01700000000"><i class="fa-solid fa-mobile-screen"></i> মোবাইল: ০১৭০০-০০০০০০</a>
+				<span><i class="fa-solid fa-id-card"></i> EIIN: ৭০১৭১০</span>
+                <a href="tel:01700000000"><i class="fa-solid fa-phone"></i> ০১৭০০-০০০০০০</a>
                 <a href="mailto:example@gmail.com"><i class="fa-solid fa-envelope"></i> example@gmail.com</a>
             </div>
         </div>
@@ -113,7 +114,7 @@
     <main>
         <section id="notice" class="sec ">
             <div class="container">
-                <h2>নোটিশ বোর্ড</h2>
+                <h3 class="title">নোটিশ বোর্ড</h3>
                 <div class="board">
                     <table>
                         <thead>
@@ -167,19 +168,13 @@
         </section>
         <section id="about" class="sec tint">
             <div class="container">
-                <h2>আমাদের সম্পর্কে</h2>
+                <h3 class="title">আমাদের সম্পর্কে</h3>
                 <div class="row g-4 align-items-center">
                     <div class="col-lg-6">
                         <p class="lead">সরকারি আদর্শ কলেজ এ অঞ্চলের একটি ঐতিহ্যবাহী শিক্ষা প্রতিষ্ঠান। উচ্চ মাধ্যমিক,
                             ডিগ্রি ও অনার্স পর্যায়ে এখানে পাঠদান করা হয়।</p>
                         <p>অভিজ্ঞ শিক্ষক, সমৃদ্ধ গ্রন্থাগার, বিজ্ঞানাগার ও সহশিক্ষা কার্যক্রম আমাদের শিক্ষার্থীদের
                             এগিয়ে রাখে।</p>
-                        <ul class="features">
-                            <li><i class="fa-solid fa-chalkboard-user"></i>অভিজ্ঞ শিক্ষক</li>
-                            <li><i class="fa-solid fa-book-open"></i>সমৃদ্ধ গ্রন্থাগার</li>
-                            <li><i class="fa-solid fa-flask"></i>বিজ্ঞানাগার</li>
-                            <li><i class="fa-solid fa-people-group"></i>সহশিক্ষা কার্যক্রম</li>
-                        </ul>
                         <a class="btn btn-main" href="about.html">বিস্তারিত <i class="fa-solid fa-arrow-right"></i></a>
                     </div>
                     <div class="col-lg-6">
@@ -190,9 +185,26 @@
                 </div>
             </div>
         </section>
+		
+		 <section id="stats" class="sec dark">
+            <div class="container">
+               
+                <div class="row g-4 text-center">
+                    <div class="col-6 col-lg-3"><img src="https://img.icons8.com/color/96/student-male.png"
+                            alt=""><strong data-n="4500">০</strong><span>শিক্ষার্থী</span></div>
+                    <div class="col-6 col-lg-3"><img src="https://img.icons8.com/color/96/teacher.png" alt=""><strong
+                            data-n="85">০</strong><span>শিক্ষক</span></div>
+                    <div class="col-6 col-lg-3"><img src="https://img.icons8.com/color/96/department.png" alt=""><strong
+                            data-n="16">০</strong><span>বিভাগ</span></div>
+                    <div class="col-6 col-lg-3"><img src="https://img.icons8.com/color/96/trophy.png" alt=""><strong
+                            data-n="92">০</strong><span>পাসের হার (%)</span></div>
+                </div>
+            </div>
+        </section>
+		
         <section id="heads" class="sec ">
             <div class="container">
-                <h2>অধ্যক্ষ ও উপাধ্যক্ষ</h2>
+                <h3 class="title">অধ্যক্ষ ও উপাধ্যক্ষ</h3>
                 <div class="row g-4">
                     <div class="col-lg-6">
                         <div class="head"><img src="https://randomuser.me/api/portraits/men/52.jpg" alt="অধ্যক্ষ">
@@ -219,38 +231,38 @@
         </section>
         <section id="teachers" class="sec tint">
             <div class="container">
-                <h2>আমাদের শিক্ষকবৃন্দ</h2>
+                <h3 class="title">আমাদের শিক্ষকবৃন্দ</h3>
                 <div class="slider-wrap">
                     <div class="track" id="track">
                         <article class="teacher"><img src="https://randomuser.me/api/portraits/men/32.jpg"
                                 alt="মোঃ কামরুল হাসান">
                             <h3>মোঃ কামরুল হাসান</h3>
-                            <p>সহকারী অধ্যাপক<br>বাংলা বিভাগ</p><a href="#contact">বিস্তারিত</a>
+                            <p class="info"><span><i class="fa-solid fa-user-tie" aria-hidden="true"></i> সহকারী অধ্যাপক</span><span><i class="fa-solid fa-book-open" aria-hidden="true"></i> বাংলা বিভাগ</span></p><a href="#contact">বিস্তারিত</a>
                         </article>
                         <article class="teacher"><img src="https://randomuser.me/api/portraits/women/44.jpg"
                                 alt="শারমিন আক্তার">
                             <h3>শারমিন আক্তার</h3>
-                            <p>সহকারী অধ্যাপক<br>ইংরেজি বিভাগ</p><a href="#contact">বিস্তারিত</a>
+                            <p class="info"><span><i class="fa-solid fa-user-tie" aria-hidden="true"></i> সহকারী অধ্যাপক</span><span><i class="fa-solid fa-book-open" aria-hidden="true"></i> ইংরেজি বিভাগ</span></p><a href="#contact">বিস্তারিত</a>
                         </article>
                         <article class="teacher"><img src="https://randomuser.me/api/portraits/men/41.jpg"
                                 alt="তপন কুমার দাস">
                             <h3>তপন কুমার দাস</h3>
-                            <p>সহকারী অধ্যাপক<br>পদার্থবিজ্ঞান বিভাগ</p><a href="#contact">বিস্তারিত</a>
+                            <p class="info"><span><i class="fa-solid fa-user-tie" aria-hidden="true"></i> সহকারী অধ্যাপক</span><span><i class="fa-solid fa-book-open" aria-hidden="true"></i> পদার্থবিজ্ঞান বিভাগ</span></p><a href="#contact">বিস্তারিত</a>
                         </article>
                         <article class="teacher"><img src="https://randomuser.me/api/portraits/women/68.jpg"
                                 alt="ফারজানা ইয়াসমিন">
                             <h3>ফারজানা ইয়াসমিন</h3>
-                            <p>সহকারী অধ্যাপক<br>রসায়ন বিভাগ</p><a href="#contact">বিস্তারিত</a>
+                            <p class="info"><span><i class="fa-solid fa-user-tie" aria-hidden="true"></i> সহকারী অধ্যাপক</span><span><i class="fa-solid fa-book-open" aria-hidden="true"></i> রসায়ন বিভাগ</span></p><a href="#contact">বিস্তারিত</a>
                         </article>
                         <article class="teacher"><img src="https://randomuser.me/api/portraits/men/75.jpg"
                                 alt="মোঃ রফিকুল ইসলাম">
                             <h3>মোঃ রফিকুল ইসলাম</h3>
-                            <p>সহকারী অধ্যাপক<br>গণিত বিভাগ</p><a href="#contact">বিস্তারিত</a>
+                            <p class="info"><span><i class="fa-solid fa-user-tie" aria-hidden="true"></i> সহকারী অধ্যাপক</span><span><i class="fa-solid fa-book-open" aria-hidden="true"></i> গণিত বিভাগ</span></p><a href="#contact">বিস্তারিত</a>
                         </article>
                         <article class="teacher"><img src="https://randomuser.me/api/portraits/women/12.jpg"
                                 alt="সাবিনা খাতুন">
                             <h3>সাবিনা খাতুন</h3>
-                            <p>সহকারী অধ্যাপক<br>অর্থনীতি বিভাগ</p><a href="#contact">বিস্তারিত</a>
+                            <p class="info"><span><i class="fa-solid fa-user-tie" aria-hidden="true"></i> সহকারী অধ্যাপক</span><span><i class="fa-solid fa-book-open" aria-hidden="true"></i> অর্থনীতি বিভাগ</span></p><a href="#contact">বিস্তারিত</a>
                         </article>
                     </div>
                 </div>
@@ -258,7 +270,7 @@
         </section>
         <section id="courses" class="sec ">
             <div class="container">
-                <h2>কোর্সসমূহ</h2>
+                <h3 class="title">কোর্সসমূহ</h3>
                 <div class="row g-4">
                     <div class="col-6 col-lg-3"><a class="tile" href="#contact"><img
                                 src="https://img.icons8.com/color/96/test-tube.png" alt=""><b>বিজ্ঞান</b><span>HSC ও
@@ -277,7 +289,7 @@
         </section>
         <section id="academic" class="sec tint">
             <div class="container">
-                <h2>একাডেমিক কর্নার</h2>
+                <h3 class="title">একাডেমিক কর্নার</h3>
                 <div class="row g-4">
                     <div class="col-6 col-lg-3"><a class="tile" href="#contact"><img
                                 src="https://img.icons8.com/color/96/calendar.png" alt=""><b>একাডেমিক
@@ -294,31 +306,17 @@
                 </div>
             </div>
         </section>
-        <section id="stats" class="sec dark">
-            <div class="container">
-                <h2>পরিসংখ্যান</h2>
-                <div class="row g-4 text-center">
-                    <div class="col-6 col-lg-3"><img src="https://img.icons8.com/color/96/student-male.png"
-                            alt=""><strong data-n="4500">০</strong><span>শিক্ষার্থী</span></div>
-                    <div class="col-6 col-lg-3"><img src="https://img.icons8.com/color/96/teacher.png" alt=""><strong
-                            data-n="85">০</strong><span>শিক্ষক</span></div>
-                    <div class="col-6 col-lg-3"><img src="https://img.icons8.com/color/96/department.png" alt=""><strong
-                            data-n="16">০</strong><span>বিভাগ</span></div>
-                    <div class="col-6 col-lg-3"><img src="https://img.icons8.com/color/96/trophy.png" alt=""><strong
-                            data-n="92">০</strong><span>পাসের হার (%)</span></div>
-                </div>
-            </div>
-        </section>
+       
         <section class="parallax" id="parallax"
             style="background-image:url(https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1600&q=70)">
             <div class="container">
-                <h2>বাংলাদেশের শিক্ষার্থী, আগামীর নির্মাতা</h2>
+                <h3 class="title">বাংলাদেশের শিক্ষার্থী, আগামীর নির্মাতা</h3>
                 <p>জ্ঞান অর্জন করো, মানুষের পাশে দাঁড়াও, দেশকে এগিয়ে নাও।</p>
             </div>
         </section>
         <section id="gallery" class="sec ">
             <div class="container">
-                <h2>গ্যালারি</h2>
+                <h3 class="title">গ্যালারি</h3>
                 <div class="row g-3">
                     <div class="col-6 col-md-3"><button class="shot"
                             data-full="https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1400&q=70"><img
@@ -329,9 +327,9 @@
                                 src="https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=500&q=70"
                                 alt="গ্যালারি ছবি 2" loading="lazy"></button></div>
                     <div class="col-6 col-md-3"><button class="shot"
-                            data-full="https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1400&q=70"><img
-                                src="https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=500&q=70"
-                                alt="গ্যালারি ছবি 3" loading="lazy"></button></div>
+                            data-full="https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=1400&q=70"><img
+                                src="https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=500&q=70"
+                                alt="গ্যালারি ছবি 6" loading="lazy"></button></div>
                     <div class="col-6 col-md-3"><button class="shot"
                             data-full="https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=1400&q=70"><img
                                 src="https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=500&q=70"
@@ -359,7 +357,7 @@
         </section>
         <section id="links" class="sec tint">
             <div class="container">
-                <h2>জরুরি যোগাযোগ ও গুরুত্বপূর্ণ লিংক</h2>
+                <h3 class="title">জরুরি যোগাযোগ ও গুরুত্বপূর্ণ লিংক</h3>
                 <div class="row g-4">
                     <div class="col-md-6">
                         <h3>জরুরি যোগাযোগ</h3>
@@ -388,7 +386,7 @@
         </section>
         <section id="blog" class="sec ">
             <div class="container">
-                <h2>ব্লগ</h2>
+                <h3 class="title">ব্লগ</h3>
                 <div class="row g-4">
                     <div class="col-md-4">
                         <article class="post"><img
@@ -419,7 +417,7 @@
         </section>
         <section id="contact" class="sec tint">
             <div class="container">
-                <h2>যোগাযোগ</h2>
+                <h3 class="title">যোগাযোগ</h3>
                 <div class="row g-4">
                     <div class="col-lg-5">
                         <ul class="list">
